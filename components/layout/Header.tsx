@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Search, Umbrella, SlidersHorizontal } from "lucide-react";
+import { Menu, X, Search, Umbrella } from "lucide-react";
 import { siteSettings, getStoredSettings } from "@/lib/settings";
 import { SiteSettings } from "@/types";
 import { buildCustomWALink } from "@/lib/whatsapp";
@@ -70,14 +70,14 @@ export default function Header() {
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
           scrolled
-            ? "bg-[#FAF7F2]/95 shadow-sm backdrop-blur-md border-b border-[#E5DDD0]"
-            : "bg-[#F9F6F0]/90 backdrop-blur-sm border-b border-[#E5DDD0]/70"
+            ? "border-b border-[#E5DDD0] bg-[#FAF7F2]/95 shadow-xs backdrop-blur-md"
+            : "border-b border-[#E5DDD0]/60 bg-[#FAF7F2]/90 backdrop-blur-md"
         }`}
       >
         <div className="section-container flex h-[72px] items-center justify-between gap-4">
           {/* Brand Logo */}
           <Link href="/" className="group flex shrink-0 items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#163826] text-[#E6B980] shadow-sm transition-colors group-hover:bg-[#215238]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#163826] text-[#E6B980] shadow-xs transition-colors group-hover:bg-[#215238]">
               <Umbrella className="h-5 w-5" />
             </div>
             <div className="flex flex-col">
@@ -93,7 +93,7 @@ export default function Header() {
           {/* Desktop Navigation */}
           <nav
             aria-label="Navigasi Utama"
-            className="hidden items-center gap-1 rounded-full border border-[#E5DDD0] bg-[#EFE9DE]/70 p-1 lg:flex"
+            className="hidden items-center gap-1 rounded-full border border-[#E5DDD0] bg-[#EFE9DE]/75 p-1 lg:flex"
           >
             {navLinks.map((link) => {
               const active =
@@ -106,8 +106,8 @@ export default function Header() {
                   href={link.href}
                   className={`rounded-full px-4 py-2 text-[13.5px] font-semibold transition-all ${
                     active
-                      ? "bg-[#163826] text-white shadow-xs"
-                      : "text-[#163826]/85 hover:bg-white/80 hover:text-[#163826]"
+                      ? "bg-[#163826] text-white shadow-2xs"
+                      : "text-[#163826]/85 hover:bg-white/85 hover:text-[#163826]"
                   }`}
                 >
                   {link.label}
@@ -116,8 +116,8 @@ export default function Header() {
             })}
           </nav>
 
-          {/* Right Actions */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Right Actions — Focused & Calm */}
+          <div className="flex items-center gap-2.5">
             <Link
               href="/search"
               aria-label="Cari Produk"
@@ -131,20 +131,11 @@ export default function Header() {
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden items-center gap-2 rounded-full bg-[#1FAF53] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:-translate-y-0.5 hover:bg-[#178A41] sm:inline-flex"
+              className="hidden items-center gap-2 rounded-full border border-[#1FAF53]/35 bg-[#1FAF53]/10 px-4 py-2 text-xs font-bold text-[#146C35] transition-all hover:border-[#1FAF53] hover:bg-[#1FAF53] hover:text-white sm:inline-flex"
             >
               {WA_ICON}
-              <span>Chat WhatsApp</span>
+              <span>Konsultasi WA</span>
             </a>
-
-            <Link
-              href="/admin"
-              title="Panel Admin"
-              className="hidden items-center gap-1.5 rounded-full border border-[#E5DDD0] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#163826] transition-colors hover:border-[#163826] md:inline-flex"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Admin</span>
-            </Link>
 
             <button
               type="button"
@@ -191,7 +182,7 @@ export default function Header() {
               })}
             </nav>
 
-            <div className="mt-4 flex flex-col gap-2.5 border-t border-[#E5DDD0] pt-4">
+            <div className="mt-4 border-t border-[#E5DDD0] pt-4">
               <a
                 href={waHref}
                 target="_blank"
@@ -201,13 +192,6 @@ export default function Header() {
                 {WA_ICON}
                 <span>Konsultasi WhatsApp ({settings.phone})</span>
               </a>
-              <Link
-                href="/admin"
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#E5DDD0] bg-white px-4 py-2.5 text-sm font-semibold text-[#163826]"
-              >
-                <SlidersHorizontal className="h-4 w-4" />
-                <span>Admin Dashboard</span>
-              </Link>
             </div>
           </div>
         </div>

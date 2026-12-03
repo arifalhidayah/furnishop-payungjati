@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Product } from "@/types";
 import { formatPrice, discountPercent } from "@/lib/utils";
 import { buildWALink } from "@/lib/whatsapp";
@@ -44,11 +44,11 @@ export default function ProductCard({ product }: Props) {
     : "Jati Solid";
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E5DDD0] bg-white shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#A66E38] hover:shadow-lg">
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E5DDD0] bg-white shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#A66E38] hover:shadow-lg">
       {/* Image Frame */}
       <Link
         href={`/products/${product.slug}`}
-        className="relative block aspect-[4/3] w-full overflow-hidden bg-[#EFE9DE]"
+        className="relative block aspect-[4/3] w-full overflow-hidden border-b border-[#F0EAE0] bg-[#EFE9DE]"
       >
         <img
           src={
@@ -60,27 +60,23 @@ export default function ProductCard({ product }: Props) {
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
 
-        {/* Top Badges */}
-        <div className="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
-          {discount > 0 && (
-            <span className="rounded-full bg-[#C86428] px-2.5 py-1 text-[10.5px] font-bold tracking-wide text-white shadow-xs">
-              Hemat {discount}%
-            </span>
-          )}
-          {product.isFeatured && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#163826]/90 px-2.5 py-1 text-[10.5px] font-semibold text-[#F9F6F0] backdrop-blur-xs">
-              <Sparkles className="h-3 w-3 text-[#E6B980]" />
-              Terpopuler
-            </span>
-          )}
-        </div>
+        {/* Single Priority Badge (never stacked) */}
+        {discount > 0 ? (
+          <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#C86428] px-2.5 py-1 text-[10.5px] font-bold tracking-wide text-white shadow-xs">
+            Hemat {discount}%
+          </span>
+        ) : product.isFeatured ? (
+          <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#163826]/90 px-2.5 py-1 text-[10.5px] font-semibold text-[#F9F6F0] backdrop-blur-xs">
+            Terpopuler
+          </span>
+        ) : null}
       </Link>
 
       {/* Card Body */}
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="truncate text-[11px] font-bold uppercase tracking-[0.08em] text-[#A66E38]">
+            <span className="truncate text-[10.5px] font-bold uppercase tracking-[0.09em] text-[#A66E38]">
               {product.categoryName}
             </span>
             <span className="shrink-0 rounded-md bg-[#F9F6F0] px-2 py-0.5 text-[11px] font-medium text-[#5C665E]">
@@ -89,18 +85,18 @@ export default function ProductCard({ product }: Props) {
           </div>
 
           <Link href={`/products/${product.slug}`} className="block">
-            <h3 className="line-clamp-2 min-h-[2.75rem] font-sans text-[15px] font-bold leading-snug text-[#163826] transition-colors group-hover:text-[#A66E38]">
+            <h3 className="line-clamp-2 min-h-[2.65rem] font-sans text-[15px] font-bold leading-snug text-[#163826] transition-colors group-hover:text-[#A66E38]">
               {product.name}
             </h3>
           </Link>
 
-          <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-[#5C665E]">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#163826]" />
-            <span className="truncate">Kayu Jati Solid • Tahan Cuaca</span>
+          {/* Differentiating 1-line summary instead of repetitive generic label */}
+          <p className="mt-1.5 line-clamp-1 text-xs text-[#5C665E]">
+            {product.shortDescription || product.specs.material}
           </p>
         </div>
 
-        {/* Price & Actions */}
+        {/* Price & Soft-Emerald Action Footer */}
         <div className="mt-4 border-t border-[#F0EAE0] pt-3.5">
           <div className="mb-3 flex items-baseline gap-2">
             <span className="text-lg font-extrabold tracking-tight text-[#163826]">
@@ -118,7 +114,7 @@ export default function ProductCard({ product }: Props) {
               href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1FAF53] px-3 py-2.5 text-xs font-bold text-white shadow-2xs transition-colors hover:bg-[#178A41]"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#1FAF53]/30 bg-[#1FAF53]/10 px-3 py-2.5 text-xs font-bold text-[#146C35] transition-all hover:border-[#1FAF53] hover:bg-[#1FAF53] hover:text-white"
             >
               {WA_ICON}
               <span>Pesan via WA</span>

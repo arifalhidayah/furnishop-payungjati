@@ -8,6 +8,7 @@ import { Toaster } from "react-hot-toast";
 import { siteSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteSettings.siteUrl ?? "https://payungjati.com"),
   title: {
     default: `${siteSettings.siteName} — ${siteSettings.tagline}`,
     template: `%s | ${siteSettings.siteName}`,

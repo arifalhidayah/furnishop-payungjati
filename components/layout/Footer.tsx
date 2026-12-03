@@ -162,7 +162,10 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/55 sm:flex-row">
           <p>© {new Date().getFullYear()} {settings.siteName}. Seluruh hak cipta dilindungi.</p>
-          <p>Sentral Kerajinan Meja Payung &amp; Mebel Outdoor Kayu Jati Jepara.</p>
+          <div className="flex items-center gap-4">
+            <p>Sentral Kerajinan Meja Payung &amp; Mebel Outdoor Kayu Jati Jepara.</p>
+            <Link href="/admin" className="text-white/40 transition-colors hover:text-white/80">Admin</Link>
+          </div>
         </div>
       </div>
     </footer>
