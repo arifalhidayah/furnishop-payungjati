@@ -1,88 +1,229 @@
 import Link from "next/link";
-import { Package, Tag, FileText, ShoppingBag, TrendingUp, Eye, BarChart2, Settings } from "lucide-react";
+import {
+  Package,
+  Tag,
+  FileText,
+  Eye,
+  TrendingUp,
+  Plus,
+  Settings,
+  ExternalLink,
+  MessageSquare,
+  Cloud,
+  CheckCircle2,
+  MapPin,
+} from "lucide-react";
 import { products, categories, blogPosts } from "@/lib/dummy-data";
+import { siteSettings } from "@/lib/settings";
+import { formatPrice } from "@/lib/utils";
 
 export default function AdminDashboard() {
-  const activeProducts = products.filter(p => p.isActive).length;
+  const activeProducts = products.filter((p) => p.isActive).length;
+  const featuredProducts = products.filter((p) => p.isFeatured).length;
   const totalViews = products.reduce((sum, p) => sum + (p.views || 0), 0);
-  const publishedPosts = blogPosts.filter(b => b.isPublished).length;
+  const publishedPosts = blogPosts.filter((b) => b.isPublished).length;
 
   const stats = [
-    { icon: <Package size={22} />, label: "Total Produk", value: products.length, sub: `${activeProducts} aktif`, color: "#3B82F6" },
-    { icon: <Tag size={22} />, label: "Kategori", value: categories.length, sub: "Semua aktif", color: "#8B5CF6" },
-    { icon: <FileText size={22} />, label: "Artikel Blog", value: blogPosts.length, sub: `${publishedPosts} published`, color: "#10B981" },
-    { icon: <Eye size={22} />, label: "Total Views", value: `${(totalViews / 1000).toFixed(1)}K`, sub: "Semua produk", color: "#F59E0B" },
+    {
+      icon: Package,
+      label: "Total Produk",
+      value: products.length,
+      sub: `${activeProducts} aktif • ${featuredProducts} unggulan`,
+      tone: "bg-[#163826]/10 text-[#163826]",
+    },
+    {
+      icon: Tag,
+      label: "Kategori Outdoor",
+      value: categories.length,
+      sub: "Semua kategori aktif",
+      tone: "bg-[#A66E38]/12 text-[#875628]",
+    },
+    {
+      icon: FileText,
+      label: "Artikel Tips Outdoor",
+      value: blogPosts.length,
+      sub: `${publishedPosts} dipublikasikan`,
+      tone: "bg-[#1FAF53]/12 text-[#146C35]",
+    },
+    {
+      icon: Eye,
+      label: "Total Tayangan",
+      value: `${(totalViews / 1000).toFixed(1)}K`,
+      sub: "Akumulasi semua katalog",
+      tone: "bg-[#EFE9DE] text-[#163826]",
+    },
   ];
 
-  const topProducts = products.filter(p => p.isActive).sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
+  const topProducts = [...products]
+    .filter((p) => p.isActive)
+    .sort((a, b) => (b.views || 0) - (a.views || 0))
+    .slice(0, 5);
 
   return (
-    <div className="admin-page-container">
-      <div style={{ marginBottom: "28px" }}>
-        <h1 style={{ fontFamily: "var(--font-heading)", fontSize: "28px", color: "var(--color-primary)", marginBottom: "6px" }}>Dashboard</h1>
-        <p style={{ color: "var(--color-text-muted)", fontSize: "14px" }}>Selamat datang di panel admin PayungJati Jepara</p>
+    <div className="admin-page-container mx-auto max-w-6xl space-y-8">
+      {/* Header Row */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span className="inline-flex items-center rounded-full bg-[#163826]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#163826]">
+            Panel Pengelola Toko
+          </span>
+          <h1 className="mt-2 text-2xl font-bold text-[#163826] sm:text-3xl">
+            Dashboard PayungJati Jepara
+          </h1>
+          <p className="mt-1 text-sm text-[#5C665E]">
+            Kelola katalog 20 produk outdoor, kategori, artikel tips, lokasi Google Maps, dan kanal
+            marketplace resmi Anda.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5">
+          <Link href="/admin/products/new" className="btn-accent text-xs">
+            <Plus className="h-4 w-4" />
+            <span>Tambah Produk</span>
+          </Link>
+          <Link
+            href="/"
+            target="_blank"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#E5DDD0] bg-white px-4 py-2.5 text-xs font-bold text-[#163826] transition hover:border-[#163826]"
+          >
+            <span>Lihat Toko</span>
+            <ExternalLink className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
 
-      {/* Stats */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "16px", marginBottom: "32px" }}>
-        {stats.map((stat, i) => (
-          <div key={i} style={{ background: "white", borderRadius: "16px", padding: "20px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", border: "1px solid #F0F0F0", display: "flex", gap: "14px", alignItems: "flex-start" }}>
-            <div style={{ width: "44px", height: "44px", borderRadius: "12px", display: "flex", alignItems: "center", justifyContent: "center", background: `${stat.color}15`, color: stat.color, flexShrink: 0 }}>
-              {stat.icon}
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map(({ icon: Icon, label, value, sub, tone }) => (
+          <div
+            key={label}
+            className="flex items-start gap-4 rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-2xs"
+          >
+            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${tone}`}>
+              <Icon className="h-5 w-5" />
             </div>
             <div>
-              <div style={{ fontSize: "26px", fontWeight: "800", color: "var(--color-primary)", fontFamily: "var(--font-body)", marginBottom: "4px" }}>{stat.value}</div>
-              <div style={{ fontSize: "13px", fontWeight: "500", color: "var(--color-text)", marginBottom: "2px" }}>{stat.label}</div>
-              <div style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>{stat.sub}</div>
+              <div className="text-2xl font-extrabold leading-none text-[#163826]">{value}</div>
+              <div className="mt-1.5 text-xs font-bold text-[#181C19]">{label}</div>
+              <div className="mt-0.5 text-[11px] text-[#5C665E]">{sub}</div>
             </div>
           </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      {/* Main 2-Col Grid */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Top Products */}
-        <div style={{ background: "white", borderRadius: "16px", padding: "24px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", border: "1px solid #F0F0F0" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
-            <h2 style={{ fontFamily: "var(--font-body)", fontWeight: "700", fontSize: "16px", color: "var(--color-primary)", display: "flex", alignItems: "center", gap: "8px" }}>
-              <TrendingUp size={18} style={{ color: "var(--color-accent)" }} /> Produk Terpopuler
+        <div className="rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs lg:col-span-7">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 font-sans text-base font-bold text-[#163826]">
+              <TrendingUp className="h-4 w-4 text-[#A66E38]" />
+              <span>5 Produk Paling Banyak Dilihat</span>
             </h2>
-            <Link href="/admin/products" style={{ fontSize: "13px", color: "var(--color-accent)", fontWeight: "600", textDecoration: "none" }}>Lihat semua</Link>
+            <Link
+              href="/admin/products"
+              className="text-xs font-bold text-[#A66E38] hover:text-[#163826]"
+            >
+              Kelola Semua →
+            </Link>
           </div>
-          {topProducts.map((p, i) => (
-            <div key={p.id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "10px 0", borderBottom: i < topProducts.length - 1 ? "1px solid #F5F5F5" : "none" }}>
-              <div style={{ width: "32px", height: "32px", borderRadius: "8px", background: "#F8F5F0", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "13px", fontWeight: "700", color: "var(--color-accent)" }}>{i + 1}</div>
-              <div style={{ width: "40px", height: "40px", borderRadius: "8px", overflow: "hidden", flexShrink: 0 }}>
-                <img src={p.images[0]?.url} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+
+          <div className="divide-y divide-[#F0EAE0]">
+            {topProducts.map((p, idx) => (
+              <div key={p.id} className="flex items-center gap-3.5 py-3">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FAF7F2] text-xs font-bold text-[#A66E38]">
+                  {idx + 1}
+                </span>
+                <img
+                  src={p.images[0]?.url}
+                  alt={p.name}
+                  className="h-11 w-14 shrink-0 rounded-lg border border-[#E5DDD0] object-cover"
+                />
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/products/${p.slug}`}
+                    target="_blank"
+                    className="block truncate text-sm font-bold text-[#163826] hover:text-[#A66E38]"
+                  >
+                    {p.name}
+                  </Link>
+                  <div className="mt-0.5 flex items-center gap-2 text-[11.5px] text-[#5C665E]">
+                    <span>{p.categoryName}</span>
+                    <span>•</span>
+                    <span>{p.views} views</span>
+                  </div>
+                </div>
+                <div className="shrink-0 text-right">
+                  <div className="text-sm font-extrabold text-[#163826]">
+                    {formatPrice(p.discountPrice ?? p.price)}
+                  </div>
+                </div>
               </div>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: "13px", fontWeight: "600", color: "var(--color-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name}</div>
-                <div style={{ fontSize: "12px", color: "var(--color-text-muted)" }}>{p.views || 0} views</div>
-              </div>
-              <div style={{ fontSize: "13px", fontWeight: "700", color: "var(--color-primary)", flexShrink: 0 }}>
-                {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(p.discountPrice ?? p.price)}
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
 
-        {/* Quick Actions */}
-        <div style={{ background: "white", borderRadius: "16px", padding: "24px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", border: "1px solid #F0F0F0" }}>
-          <h2 style={{ fontFamily: "var(--font-body)", fontWeight: "700", fontSize: "16px", color: "var(--color-primary)", marginBottom: "20px", display: "flex", alignItems: "center", gap: "8px" }}>
-            <BarChart2 size={18} style={{ color: "var(--color-accent)" }} /> Aksi Cepat
-          </h2>
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            {[
-              { label: "Tambah Produk Baru", href: "/admin/products/new", icon: <Package size={16} />, color: "#3B82F6" },
-              { label: "Kelola Produk", href: "/admin/products", icon: <ShoppingBag size={16} />, color: "#8B5CF6" },
-              { label: "Kelola Kategori", href: "/admin/categories", icon: <Tag size={16} />, color: "#10B981" },
-              { label: "Tulis Artikel", href: "/admin/blog", icon: <FileText size={16} />, color: "#F59E0B" },
-              { label: "Pengaturan Toko", href: "/admin/settings", icon: <Settings size={16} />, color: "#EF4444" },
-            ].map((action, i) => (
-              <Link key={i} href={action.href} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px 16px", background: "#F8F9FA", borderRadius: "10px", textDecoration: "none", transition: "all 0.2s" }}>
-                <div style={{ width: "32px", height: "32px", borderRadius: "8px", background: `${action.color}15`, color: action.color, display: "flex", alignItems: "center", justifyContent: "center" }}>{action.icon}</div>
-                <span style={{ fontSize: "14px", fontWeight: "600", color: "var(--color-primary)" }}>{action.label}</span>
-              </Link>
-            ))}
+        {/* Right Column: Quick Actions + Cloudflare Readiness */}
+        <div className="space-y-6 lg:col-span-5">
+          {/* Quick Actions */}
+          <div className="rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
+            <h2 className="mb-4 font-sans text-base font-bold text-[#163826]">Aksi Cepat</h2>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
+              {[
+                { label: "Tambah Produk Outdoor", href: "/admin/products/new", icon: Plus },
+                { label: "Kelola 7 Kategori", href: "/admin/categories", icon: Tag },
+                { label: "Pantau Inquiry WhatsApp", href: "/admin/orders", icon: MessageSquare },
+                { label: "Atur Lokasi Maps & Sosmed", href: "/admin/settings", icon: Settings },
+              ].map(({ label, href, icon: Icon }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="flex items-center gap-3 rounded-xl border border-[#E5DDD0] bg-[#FAF7F2] px-4 py-3 text-xs font-bold text-[#163826] transition hover:border-[#A66E38] hover:bg-white"
+                >
+                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#A66E38] shadow-2xs">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* Cloudflare Stack & Workshop Status Card */}
+          <div className="rounded-2xl bg-[#163826] p-6 text-white shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <Cloud className="h-5 w-5 text-[#E6B980]" />
+              <h2 className="font-sans text-sm font-bold text-white">
+                Status Arsitektur Full Cloudflare
+              </h2>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-white/75">
+              Skema database D1, seed 20 produk, dan script migrasi foto R2 sudah siap di repositori.
+            </p>
+            <ul className="mt-4 space-y-2 text-xs text-white/85">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#5EE88E]" />
+                <span>Skema D1 (`cloudflare/d1/schema.sql`) siap</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#5EE88E]" />
+                <span>Seed 20 produk (`cloudflare/d1/seed.sql`) siap</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#5EE88E]" />
+                <span>Migrasi foto R2 (`scripts/migrate-images-to-r2.mjs`) siap</span>
+              </li>
+            </ul>
+            <a
+              href={siteSettings.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#E6B980] hover:text-white"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              <span>Cek Pin Workshop di Google Maps</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
           </div>
         </div>
       </div>
