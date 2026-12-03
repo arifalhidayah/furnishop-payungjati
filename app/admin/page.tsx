@@ -20,7 +20,7 @@ export default function AdminDashboard() {
     <div className="admin-page-container">
       <div style={{ marginBottom: "28px" }}>
         <h1 style={{ fontFamily: "var(--font-heading)", fontSize: "28px", color: "var(--color-primary)", marginBottom: "6px" }}>Dashboard</h1>
-        <p style={{ color: "var(--color-text-muted)", fontSize: "14px" }}>Selamat datang di panel admin LuxiWood</p>
+        <p style={{ color: "var(--color-text-muted)", fontSize: "14px" }}>Selamat datang di panel admin PayungJati Jepara</p>
       </div>
 
       {/* Stats */}
@@ -39,7 +39,7 @@ export default function AdminDashboard() {
         ))}
       </div>
 
-      <div className="responsive-two-col" style={{ gap: "24px" }}>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Top Products */}
         <div style={{ background: "white", borderRadius: "16px", padding: "24px", boxShadow: "0 1px 4px rgba(0,0,0,0.06)", border: "1px solid #F0F0F0" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>

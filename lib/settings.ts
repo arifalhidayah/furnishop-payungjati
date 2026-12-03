@@ -18,10 +18,11 @@ export const defaultSocials: SocialAccount[] = [
 
 export const siteSettings: SiteSettings = {
   siteName: "PayungJati Jepara",
-  tagline: "Produsen Meja Payung Kafe, Taman & Furniture Outdoor Jati Solid Jepara",
+  tagline: "Produsen Meja Payung Kafe, Taman & Furniture Outdoor Jati Solid",
   waNumber: "6281325627074",
-  waTemplate: "Halo Admin PayungJati Jepara, saya ingin order / tanya produk ini:\n\nProduk : *{name}*\nHarga  : {price}\nLink   : {url}\n\nMohon info stok dan opsi warna kain payungnya. Terima kasih!",
-  address: "Sentral Kerajinan Meja Payung & Mebel Jati, RT 02/03, Jepara, Jawa Tengah",
+  waTemplate:
+    "Halo Admin PayungJati Jepara, saya tertarik dengan produk ini:\n\nProduk : *{name}*\nHarga  : {price}\nLink   : {url}\n\nMohon info ketersediaan stok, pilihan warna kain, dan estimasi ongkir ke kota saya. Terima kasih!",
+  address: "Sentral Industri Mebel & Payung Jati, RT 02/RW 03, Kec. Tahunan, Jepara, Jawa Tengah",
   email: "order@payungjati.com",
   phone: "+62 813-2562-7074",
   logoUrl: "/logo.png",
@@ -32,27 +33,37 @@ export const siteSettings: SiteSettings = {
   socials: defaultSocials,
 };
 
-const SETTINGS_STORAGE_KEY = "payungjati_site_settings_v1";
+const SETTINGS_STORAGE_KEY = "payungjati_site_settings_v2";
 
 export function getStoredSettings(): SiteSettings {
   if (typeof window === "undefined") return siteSettings;
   try {
-    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY) || localStorage.getItem("payungjati_site_settings");
+    const raw =
+      localStorage.getItem(SETTINGS_STORAGE_KEY) ||
+      localStorage.getItem("payungjati_site_settings_v1");
     if (!raw) return siteSettings;
     const parsed = JSON.parse(raw);
-    const waNumber = parsed.waNumber === "6281234567890" || !parsed.waNumber ? siteSettings.waNumber : parsed.waNumber;
-    const phone = parsed.phone === "+62 812-3456-7890" || !parsed.phone ? siteSettings.phone : parsed.phone;
+    const waNumber =
+      parsed.waNumber === "6281234567890" || !parsed.waNumber
+        ? siteSettings.waNumber
+        : parsed.waNumber;
+    const phone =
+      parsed.phone === "+62 812-3456-7890" || !parsed.phone
+        ? siteSettings.phone
+        : parsed.phone;
     return {
       ...siteSettings,
       ...parsed,
       waNumber,
       phone,
-      marketplaces: parsed.marketplaces && Array.isArray(parsed.marketplaces) && parsed.marketplaces.length > 0
-        ? parsed.marketplaces
-        : defaultMarketplaces,
-      socials: parsed.socials && Array.isArray(parsed.socials) && parsed.socials.length > 0
-        ? parsed.socials
-        : defaultSocials,
+      marketplaces:
+        parsed.marketplaces && Array.isArray(parsed.marketplaces) && parsed.marketplaces.length > 0
+          ? parsed.marketplaces
+          : defaultMarketplaces,
+      socials:
+        parsed.socials && Array.isArray(parsed.socials) && parsed.socials.length > 0
+          ? parsed.socials
+          : defaultSocials,
     };
   } catch {
     return siteSettings;

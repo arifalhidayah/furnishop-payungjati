@@ -1,108 +1,286 @@
 "use client";
 import { useState, useMemo } from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import Link from "next/link";
+import { Search, SlidersHorizontal, X, RotateCcw, ChevronRight } from "lucide-react";
 import { products, categories } from "@/lib/dummy-data";
 import ProductCard from "@/components/product/ProductCard";
+import { formatPrice } from "@/lib/utils";
 
 export default function ProductsPage() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
-  const [sortBy, setSortBy] = useState("newest");
-  const [minPrice, setMinPrice] = useState(0);
-  const [maxPrice, setMaxPrice] = useState(15000000);
-  const [showFilter, setShowFilter] = useState(false);
+  const [sortBy, setSortBy] = useState("popular");
+  const [maxPrice, setMaxPrice] = useState(10000000);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   const filtered = useMemo(() => {
-    let result = products.filter(p => p.isActive);
-    if (search) result = result.filter(p => p.name.toLowerCase().includes(search.toLowerCase()) || p.tags.some(t => t.includes(search.toLowerCase())));
-    if (selectedCategory) result = result.filter(p => p.categoryId === selectedCategory);
-    result = result.filter(p => (p.discountPrice ?? p.price) >= minPrice && (p.discountPrice ?? p.price) <= maxPrice);
-    if (sortBy === "price_asc") result = [...result].sort((a, b) => (a.discountPrice ?? a.price) - (b.discountPrice ?? b.price));
-    if (sortBy === "price_desc") result = [...result].sort((a, b) => (b.discountPrice ?? b.price) - (a.discountPrice ?? a.price));
-    if (sortBy === "popular") result = [...result].sort((a, b) => b.views - a.views);
+    let result = products.filter((p) => p.isActive);
+    if (search.trim()) {
+      const q = search.toLowerCase();
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.categoryName.toLowerCase().includes(q) ||
+          p.shortDescription.toLowerCase().includes(q) ||
+          p.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    }
+    if (selectedCategory) {
+      result = result.filter((p) => p.categoryId === selectedCategory);
+    }
+    result = result.filter((p) => (p.discountPrice ?? p.price) <= maxPrice);
+
+    if (sortBy === "price_asc") {
+      result = [...result].sort(
+        (a, b) => (a.discountPrice ?? a.price) - (b.discountPrice ?? b.price)
+      );
+    } else if (sortBy === "price_desc") {
+      result = [...result].sort(
+        (a, b) => (b.discountPrice ?? b.price) - (a.discountPrice ?? a.price)
+      );
+    } else if (sortBy === "popular") {
+      result = [...result].sort((a, b) => b.views - a.views);
+    } else if (sortBy === "newest") {
+      result = [...result].sort((a, b) => Number(b.id) - Number(a.id));
+    }
     return result;
-  }, [search, selectedCategory, sortBy, minPrice, maxPrice]);
+  }, [search, selectedCategory, sortBy, maxPrice]);
 
-  const resetFilters = () => { setSearch(""); setSelectedCategory(""); setSortBy("newest"); setMinPrice(0); setMaxPrice(15000000); };
+  const hasActiveFilter = Boolean(search.trim() || selectedCategory || maxPrice < 10000000);
 
-  return (
-    <div style={{ minHeight: "100vh", background: "var(--color-bg)" }}>
-      {/* Header */}
-      <div style={{ background: "var(--color-primary)", padding: "48px 0 32px" }}>
-        <div className="section-container">
-          <div style={{ color: "rgba(255,255,255,0.6)", fontSize: "13px", marginBottom: "8px" }}>
-            <a href="/" style={{ color: "inherit", textDecoration: "none" }}>Beranda</a> / Produk
-          </div>
-          <h1 style={{ fontFamily: "var(--font-heading)", fontSize: "36px", fontWeight: "600", color: "white", marginBottom: "8px" }}>Semua Produk</h1>
-          <p style={{ color: "rgba(255,255,255,0.65)", fontSize: "15px" }}>{filtered.length} produk ditemukan</p>
+  const resetFilters = () => {
+    setSearch("");
+    setSelectedCategory("");
+    setSortBy("popular");
+    setMaxPrice(10000000);
+  };
+
+  const selectedCategoryObj = categories.find((c) => c.id === selectedCategory);
+
+  const filterPanel = (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="font-sans text-base font-bold text-[#163826]">Filter Produk</h2>
+        {hasActiveFilter && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="inline-flex items-center gap-1 text-xs font-bold text-[#A66E38] hover:text-[#163826]"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            Reset
+          </button>
+        )}
+      </div>
+
+      {/* Category List */}
+      <div>
+        <h3 className="mb-3 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-[#5C665E]">
+          Kategori Outdoor
+        </h3>
+        <div className="flex flex-col gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedCategory("");
+              setMobileFilterOpen(false);
+            }}
+            className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
+              selectedCategory === ""
+                ? "bg-[#163826] text-white"
+                : "text-[#181C19] hover:bg-[#EFE9DE]"
+            }`}
+          >
+            <span>Semua Kategori</span>
+            <span className={selectedCategory === "" ? "text-white/80" : "text-[#5C665E]"}>
+              {products.filter((p) => p.isActive).length}
+            </span>
+          </button>
+
+          {categories.map((cat) => {
+            const count = products.filter((p) => p.isActive && p.categoryId === cat.id).length;
+            const active = selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(cat.id);
+                  setMobileFilterOpen(false);
+                }}
+                className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-xs font-semibold transition-colors ${
+                  active ? "bg-[#163826] text-white" : "text-[#181C19] hover:bg-[#EFE9DE]"
+                }`}
+              >
+                <span className="truncate pr-2">{cat.name}</span>
+                <span className={active ? "text-white/80" : "text-[#5C665E]"}>{count}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="section-container" style={{ paddingTop: "32px", paddingBottom: "64px" }}>
-        {/* Search + Sort bar */}
-        <div style={{ display: "flex", gap: "12px", marginBottom: "24px", flexWrap: "wrap" }}>
-          <div style={{ flex: 1, position: "relative", minWidth: "200px" }}>
-            <Search size={16} style={{ position: "absolute", left: "14px", top: "50%", transform: "translateY(-50%)", color: "var(--color-text-muted)" }} />
-            <input className="input-field" placeholder="Cari produk..." value={search} onChange={e => setSearch(e.target.value)} style={{ paddingLeft: "40px" }} />
+      {/* Max Price Slider */}
+      <div className="border-t border-[#EFE9DE] pt-5">
+        <div className="mb-2 flex items-center justify-between">
+          <h3 className="font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-[#5C665E]">
+            Batas Harga
+          </h3>
+          <span className="text-xs font-extrabold text-[#163826]">{formatPrice(maxPrice)}</span>
+        </div>
+        <input
+          type="range"
+          min={350000}
+          max={10000000}
+          step={250000}
+          value={maxPrice}
+          onChange={(e) => setMaxPrice(Number(e.target.value))}
+          className="w-full cursor-pointer"
+        />
+        <div className="mt-1.5 flex justify-between text-[11px] text-[#5C665E]">
+          <span>Rp 350 rb</span>
+          <span>Rp 10 jt</span>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#F9F6F0]">
+      {/* Page Banner */}
+      <div className="bg-[#163826] py-10 text-white lg:py-14">
+        <div className="section-container">
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-3 flex items-center gap-1.5 text-xs text-white/70"
+          >
+            <Link href="/" className="hover:text-white">
+              Beranda
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <span className="font-semibold text-white">Katalog Produk</span>
+          </nav>
+          <h1 className="text-3xl font-bold text-white sm:text-4xl">
+            Katalog Meja Payung &amp; Furniture Outdoor
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-white/75 sm:text-base">
+            Temukan {filtered.length} koleksi pilihan berbahan kayu jati solid Jepara untuk kafe,
+            taman rumah, kolam renang, dan resort.
+          </p>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="section-container py-8 lg:py-12">
+        {/* Search & Sort Bar */}
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5C665E]" />
+            <input
+              type="text"
+              className="input-field pl-10 pr-10"
+              placeholder="Cari meja payung, sunbed, kursi malas, ayunan..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                aria-label="Hapus pencarian"
+                className="absolute top-1/2 right-3 -translate-y-1/2 text-[#5C665E] hover:text-[#163826]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
           </div>
-          <select className="input-field" value={sortBy} onChange={e => setSortBy(e.target.value)} style={{ width: "auto", minWidth: "140px" }}>
-            <option value="newest">Terbaru</option>
-            <option value="popular">Terpopuler</option>
-            <option value="price_asc">Harga Terendah</option>
-            <option value="price_desc">Harga Tertinggi</option>
-          </select>
-          <button onClick={() => setShowFilter(!showFilter)} style={{ display: "flex", alignItems: "center", gap: "8px", padding: "10px 18px", border: "1.5px solid var(--color-border)", borderRadius: "6px", background: "white", cursor: "pointer", fontWeight: "600", fontSize: "14px", color: "var(--color-primary)" }}>
-            <SlidersHorizontal size={16} /> Filter
-          </button>
+
+          <div className="flex items-center gap-2.5">
+            <select
+              aria-label="Urutkan produk"
+              className="input-field w-full sm:w-48"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+            >
+              <option value="popular">Urutkan: Terpopuler</option>
+              <option value="newest">Urutkan: Terbaru</option>
+              <option value="price_asc">Harga: Terendah</option>
+              <option value="price_desc">Harga: Tertinggi</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={() => setMobileFilterOpen(true)}
+              className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-[#E5DDD0] bg-white px-4 py-3 text-xs font-bold text-[#163826] lg:hidden"
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              <span>Filter</span>
+            </button>
+          </div>
         </div>
 
-        <div className={`product-catalog-layout ${showFilter ? "has-filter" : ""}`}>
-          {/* Filter Panel */}
-          {showFilter && (
-            <div style={{ background: "white", border: "1px solid var(--color-border)", borderRadius: "16px", padding: "24px", position: "sticky", top: "90px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px" }}>
-                <h3 style={{ fontWeight: "700", fontSize: "15px", color: "var(--color-primary)" }}>Filter</h3>
-                <button onClick={resetFilters} style={{ fontSize: "12px", color: "var(--color-accent)", border: "none", background: "none", cursor: "pointer", fontWeight: "600" }}>Reset</button>
-              </div>
-              {/* Category Filter */}
-              <div style={{ marginBottom: "24px" }}>
-                <h4 style={{ fontSize: "13px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "1px", color: "var(--color-text-muted)", marginBottom: "12px" }}>Kategori</h4>
-                {categories.map(cat => (
-                  <label key={cat.id} style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer", padding: "6px 0", fontSize: "14px", color: selectedCategory === cat.id ? "var(--color-accent)" : "var(--color-text)" }}>
-                    <input type="radio" name="category" checked={selectedCategory === cat.id} onChange={() => setSelectedCategory(cat.id === selectedCategory ? "" : cat.id)} style={{ accentColor: "var(--color-accent)" }} />
-                    {cat.name} <span style={{ color: "var(--color-text-muted)", fontSize: "12px" }}>({cat.productCount})</span>
-                  </label>
-                ))}
-                {selectedCategory && (
-                  <button onClick={() => setSelectedCategory("")} style={{ fontSize: "12px", color: "var(--color-text-muted)", border: "none", background: "none", cursor: "pointer", marginTop: "4px" }}>
-                    <X size={12} /> Hapus filter kategori
-                  </button>
-                )}
-              </div>
-              {/* Price Filter */}
-              <div>
-                <h4 style={{ fontSize: "13px", fontWeight: "600", textTransform: "uppercase", letterSpacing: "1px", color: "var(--color-text-muted)", marginBottom: "12px" }}>Harga Maksimum</h4>
-                <input type="range" min={0} max={15000000} step={500000} value={maxPrice} onChange={e => setMaxPrice(Number(e.target.value))} style={{ width: "100%", marginBottom: "8px" }} />
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: "13px", color: "var(--color-text-muted)" }}>
-                  <span>Rp 0</span>
-                  <span style={{ color: "var(--color-accent)", fontWeight: "600" }}>Rp {maxPrice.toLocaleString("id-ID")}</span>
-                </div>
-              </div>
-            </div>
-          )}
+        {/* Active Filter Chips */}
+        {hasActiveFilter && (
+          <div className="mb-6 flex flex-wrap items-center gap-2">
+            {selectedCategoryObj && (
+              <button
+                type="button"
+                onClick={() => setSelectedCategory("")}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#163826] px-3 py-1 text-xs font-semibold text-white"
+              >
+                <span>{selectedCategoryObj.name}</span>
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {maxPrice < 10000000 && (
+              <button
+                type="button"
+                onClick={() => setMaxPrice(10000000)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#A66E38] px-3 py-1 text-xs font-semibold text-white"
+              >
+                <span>Maks. {formatPrice(maxPrice)}</span>
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {search.trim() && (
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#E5DDD0] bg-white px-3 py-1 text-xs font-semibold text-[#163826]"
+              >
+                <span>&ldquo;{search}&rdquo;</span>
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* 2-Column Main Layout */}
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[270px_1fr]">
+          {/* Desktop Sidebar */}
+          <aside className="sticky top-24 hidden rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-2xs lg:block">
+            {filterPanel}
+          </aside>
 
           {/* Product Grid */}
           <div>
             {filtered.length === 0 ? (
-              <div style={{ textAlign: "center", padding: "80px 0" }}>
-                <div style={{ fontSize: "48px", marginBottom: "16px" }}>ðŸ”</div>
-                <h3 style={{ fontFamily: "var(--font-heading)", fontSize: "22px", color: "var(--color-primary)", marginBottom: "8px" }}>Produk tidak ditemukan</h3>
-                <p style={{ color: "var(--color-text-muted)" }}>Coba ubah kata kunci atau filter pencarian Anda</p>
-                <button onClick={resetFilters} className="btn-accent" style={{ marginTop: "20px" }}>Reset Filter</button>
+              <div className="rounded-2xl border border-[#E5DDD0] bg-white px-6 py-16 text-center">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#EFE9DE] text-[#5C665E]">
+                  <Search className="h-6 w-6" />
+                </div>
+                <h2 className="text-xl font-bold text-[#163826]">Produk tidak ditemukan</h2>
+                <p className="mx-auto mt-2 max-w-md text-sm text-[#5C665E]">
+                  Coba ubah kata kunci pencarian atau reset filter untuk melihat seluruh 20 koleksi
+                  meja payung dan furniture outdoor kami.
+                </p>
+                <button type="button" onClick={resetFilters} className="btn-primary mt-6">
+                  Reset Semua Filter
+                </button>
               </div>
             ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "24px" }}>
-                {filtered.map(product => (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                {filtered.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
@@ -110,6 +288,39 @@ export default function ProductsPage() {
           </div>
         </div>
       </div>
+
+      {/* Mobile Filter Drawer */}
+      {mobileFilterOpen && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-[#0F261A]/50 backdrop-blur-xs lg:hidden"
+          onClick={() => setMobileFilterOpen(false)}
+        >
+          <div
+            className="flex h-full w-80 max-w-[88vw] flex-col bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-center justify-between border-b border-[#EFE9DE] pb-3">
+              <span className="font-sans text-sm font-bold text-[#163826]">Filter &amp; Kategori</span>
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                aria-label="Tutup filter"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FAF7F2] text-[#163826]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto">{filterPanel}</div>
+            <button
+              type="button"
+              onClick={() => setMobileFilterOpen(false)}
+              className="btn-primary mt-4 w-full"
+            >
+              Tampilkan {filtered.length} Produk
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,107 +1,153 @@
 "use client";
-import { useState, useEffect } from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
-import { products } from "@/lib/dummy-data";
-import { Product } from "@/types";
+import { useState, useMemo } from "react";
+import Link from "next/link";
+import { Search, X, Sparkles, ChevronRight } from "lucide-react";
+import { products, categories } from "@/lib/dummy-data";
 import ProductCard from "@/components/product/ProductCard";
+
+const POPULAR_QUERIES = [
+  "Meja Magic",
+  "Payung Kafe",
+  "Payung Taman",
+  "Sunbed",
+  "Kursi Malas",
+  "Ayunan",
+  "Gazebo",
+];
 
 export default function SearchPage() {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<Product[]>([]);
-  const [searched, setSearched] = useState(false);
 
-  useEffect(() => {
-    if (query.trim().length < 2) {
-      setResults([]);
-      setSearched(false);
-      return;
-    }
-    const q = query.toLowerCase();
-    const filtered = products.filter(p =>
-      p.isActive && (
-        p.name.toLowerCase().includes(q) ||
-        p.categoryName.toLowerCase().includes(q) ||
-        p.shortDescription.toLowerCase().includes(q) ||
-        p.tags.some(t => t.toLowerCase().includes(q))
-      )
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) return [];
+    return products.filter(
+      (p) =>
+        p.isActive &&
+        (p.name.toLowerCase().includes(q) ||
+          p.categoryName.toLowerCase().includes(q) ||
+          p.shortDescription.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.tags.some((t) => t.toLowerCase().includes(q)))
     );
-    setResults(filtered);
-    setSearched(true);
   }, [query]);
 
+  const hasSearched = query.trim().length >= 2;
+
   return (
-    <div style={{ minHeight: "100vh" }}>
-      {/* Header */}
-      <div style={{ background: "var(--color-primary)", padding: "48px 0 56px" }}>
+    <div className="min-h-screen bg-[#F9F6F0]">
+      {/* Search Hero */}
+      <div className="bg-[#163826] py-12 text-white lg:py-16">
         <div className="section-container">
-          <h1 style={{ fontFamily: "var(--font-heading)", fontSize: "clamp(28px,4vw,42px)", color: "white", marginBottom: "24px" }}>
-            Cari Produk
-          </h1>
-          <div style={{ position: "relative", maxWidth: "600px" }}>
-            <Search size={18} style={{ position: "absolute", left: "16px", top: "50%", transform: "translateY(-50%)", color: "var(--color-text-muted)" }} />
+          <nav
+            aria-label="Breadcrumb"
+            className="mb-3 flex items-center gap-1.5 text-xs text-white/70"
+          >
+            <Link href="/" className="hover:text-white">
+              Beranda
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <span className="font-semibold text-white">Pencarian</span>
+          </nav>
+
+          <h1 className="text-3xl font-bold text-white sm:text-4xl">Cari Furniture Outdoor</h1>
+          <p className="mt-2 text-sm text-white/75">
+            Ketik nama produk, ukuran, atau kategori yang Anda cari.
+          </p>
+
+          <div className="relative mt-6 max-w-2xl">
+            <Search className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-[#5C665E]" />
             <input
               autoFocus
-              className="input-field"
-              placeholder="Ketik nama produk, kategori, atau kata kunci..."
+              type="text"
               value={query}
-              onChange={e => setQuery(e.target.value)}
-              style={{ paddingLeft: "44px", paddingRight: query ? "44px" : "16px", fontSize: "15px", height: "52px", borderColor: "var(--color-accent)", boxShadow: "0 0 0 3px rgba(201,169,110,0.2)" }}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Contoh: meja magic, payung kafe, sunbed kolam, ayunan..."
+              className="w-full rounded-2xl border-2 border-transparent bg-white py-4 pr-12 pl-12 text-sm font-medium text-[#181C19] shadow-lg outline-none focus:border-[#E6B980]"
             />
             {query && (
-              <button onClick={() => setQuery("")} style={{ position: "absolute", right: "14px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", cursor: "pointer", color: "var(--color-text-muted)", display: "flex", alignItems: "center" }}>
-                <X size={16} />
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Bersihkan kata kunci"
+                className="absolute top-1/2 right-4 -translate-y-1/2 rounded-full bg-[#EFE9DE] p-1 text-[#163826]"
+              >
+                <X className="h-4 w-4" />
               </button>
             )}
+          </div>
+
+          {/* Popular Chips */}
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#E6B980]">
+              <Sparkles className="h-3.5 w-3.5" /> Populer:
+            </span>
+            {POPULAR_QUERIES.map((term) => (
+              <button
+                key={term}
+                type="button"
+                onClick={() => setQuery(term)}
+                className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white transition hover:bg-white hover:text-[#163826]"
+              >
+                {term}
+              </button>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Results */}
-      <div className="section-container" style={{ paddingTop: "32px", paddingBottom: "64px" }}>
-        {!searched ? (
-          /* Empty State — Belum ada pencarian */
-          <div style={{ textAlign: "center", padding: "80px 20px" }}>
-            <div style={{ width: "80px", height: "80px", background: "rgba(201,169,110,0.1)", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
-              <Search size={36} style={{ color: "var(--color-accent)" }} />
+      {/* Results Area */}
+      <div className="section-container py-10 lg:py-14">
+        {!hasSearched ? (
+          <div className="space-y-8">
+            <div>
+              <h2 className="text-xl font-bold text-[#163826]">Jelajahi Berdasarkan Kategori</h2>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {categories.map((cat) => (
+                  <Link
+                    key={cat.id}
+                    href={`/category/${cat.slug}`}
+                    className="rounded-full border border-[#E5DDD0] bg-white px-4 py-2 text-xs font-bold text-[#163826] transition hover:border-[#A66E38] hover:text-[#A66E38]"
+                  >
+                    {cat.name} ({cat.productCount})
+                  </Link>
+                ))}
+              </div>
             </div>
-            <h2 style={{ fontFamily: "var(--font-heading)", color: "var(--color-primary)", marginBottom: "8px", fontSize: "22px" }}>
-              Cari furniture impian Anda
-            </h2>
-            <p style={{ color: "var(--color-text-muted)", fontSize: "15px" }}>
-              Ketik nama produk atau kategori yang ingin Anda cari
-            </p>
+
+            <div>
+              <h2 className="mb-5 text-xl font-bold text-[#163826]">Produk Terpopuler</h2>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {products
+                  .filter((p) => p.isFeatured)
+                  .slice(0, 4)
+                  .map((p) => (
+                    <ProductCard key={p.id} product={p} />
+                  ))}
+              </div>
+            </div>
           </div>
         ) : results.length === 0 ? (
-          /* No results */
-          <div style={{ textAlign: "center", padding: "80px 20px" }}>
-            <div style={{ width: "80px", height: "80px", background: "#FFF0F0", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 20px" }}>
-              <SlidersHorizontal size={36} style={{ color: "#E53E3E" }} />
-            </div>
-            <h2 style={{ fontFamily: "var(--font-heading)", color: "var(--color-primary)", marginBottom: "8px", fontSize: "22px" }}>
-              Produk tidak ditemukan
+          <div className="rounded-2xl border border-[#E5DDD0] bg-white px-6 py-16 text-center">
+            <h2 className="text-xl font-bold text-[#163826]">
+              Tidak ditemukan hasil untuk &ldquo;{query}&rdquo;
             </h2>
-            <p style={{ color: "var(--color-text-muted)", fontSize: "15px", marginBottom: "24px" }}>
-              Tidak ada produk yang cocok dengan kata kunci{" "}
-              <strong style={{ color: "var(--color-primary)" }}>"{query}"</strong>
+            <p className="mt-2 text-sm text-[#5C665E]">
+              Coba kata kunci lain seperti <strong>Meja Payung</strong>, <strong>Sunbed</strong>,
+              atau <strong>Ayunan</strong>.
             </p>
-            <button onClick={() => setQuery("")} className="btn-outline">
-              Hapus Pencarian
+            <button type="button" onClick={() => setQuery("")} className="btn-primary mt-6">
+              Lihat Produk Populer
             </button>
           </div>
         ) : (
-          /* Results found */
           <div>
-            <div style={{ marginBottom: "28px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
-              <p style={{ color: "var(--color-text-muted)", fontSize: "14px" }}>
-                Menampilkan <strong style={{ color: "var(--color-primary)" }}>{results.length} produk</strong> untuk kata kunci{" "}
-                <strong style={{ color: "var(--color-primary)" }}>"{query}"</strong>
-              </p>
-              <button onClick={() => setQuery("")} style={{ display: "flex", alignItems: "center", gap: "6px", background: "none", border: "none", cursor: "pointer", color: "var(--color-text-muted)", fontSize: "13px" }}>
-                <X size={14} /> Hapus pencarian
-              </button>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: "24px" }}>
-              {results.map(product => (
+            <p className="mb-6 text-sm text-[#5C665E]">
+              Ditemukan <strong className="text-[#163826]">{results.length} produk</strong> untuk
+              pencarian &ldquo;<strong className="text-[#163826]">{query}</strong>&rdquo;
+            </p>
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {results.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>

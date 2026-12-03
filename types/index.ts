@@ -1,11 +1,12 @@
 export interface Product {
   id: string;
+  originalId?: number;
   name: string;
   slug: string;
   description: string;
   shortDescription: string;
   price: number;
-  discountPrice?: number;
+  discountPrice?: number | null;
   categoryId: string;
   categoryName: string;
   images: ProductImage[];
@@ -45,13 +46,24 @@ export interface Category {
   isActive: boolean;
 }
 
+export interface BlogSection {
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+}
+
 export interface BlogPost {
   id: string;
   title: string;
   slug: string;
   excerpt: string;
   content: string;
+  sections?: BlogSection[];
   coverImage: string;
+  category?: string;
+  tags?: string[];
+  author?: string;
+  readTime?: string;
   isPublished: boolean;
   publishedAt: string;
   metaTitle?: string;
@@ -64,6 +76,7 @@ export interface Banner {
   subtitle: string;
   image: string;
   linkUrl: string;
+  ctaText?: string;
   isActive: boolean;
   sortOrder: number;
 }

@@ -93,7 +93,7 @@ export const products: Product[] = [
       }
     ],
     "specs": {
-      "dimensions": "\u00d8 Meja 120 cm, Payung 2.5 m",
+      "dimensions": "Ø Meja 120 cm, Payung 2.5 m",
       "material": "Kayu Jati Solid + Kain Parasut Anti-UV",
       "color": "Natural Teak / Hijau / Custom",
       "weight": "48 kg",
@@ -131,15 +131,10 @@ export const products: Product[] = [
         "url": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250309_215725_WhatsApp.jpg",
         "alt": "Set Tenda Kafe Taman Minimalis - PayungJati Jepara 1",
         "isPrimary": true
-      },
-      {
-        "url": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250309_215725_WhatsApp.jpg",
-        "alt": "Set Tenda Kafe Taman Minimalis - PayungJati Jepara 2",
-        "isPrimary": false
       }
     ],
     "specs": {
-      "dimensions": "\u00d8 Meja 120 cm, Payung 2.5 m",
+      "dimensions": "Ø Meja 120 cm, Payung 2.5 m",
       "material": "Kayu Jati Jepara Pilihan",
       "color": "Natural Teak / Merah / Custom",
       "weight": "45 kg",
@@ -185,7 +180,7 @@ export const products: Product[] = [
       }
     ],
     "specs": {
-      "dimensions": "\u00d8 Meja 100 cm, Payung 2.5 m",
+      "dimensions": "Ø Meja 100 cm, Payung 2.5 m",
       "material": "Kayu Jati Solid + Kain Drill/Parasut",
       "color": "Natural Teak / Biru Navy",
       "weight": "42 kg",
@@ -267,7 +262,7 @@ export const products: Product[] = [
       }
     ],
     "specs": {
-      "dimensions": "\u00d8 Meja 120 cm, Payung 3 m",
+      "dimensions": "Ø Meja 120 cm, Payung 3 m",
       "material": "Kayu Jati Solid Export Quality",
       "color": "Natural Teak Polish",
       "weight": "52 kg",
@@ -308,7 +303,7 @@ export const products: Product[] = [
       }
     ],
     "specs": {
-      "dimensions": "\u00d8 Payung 300 cm, Tinggi 250 cm",
+      "dimensions": "Ø Payung 300 cm, Tinggi 250 cm",
       "material": "Kayu Jati Grade A + Kain Canvas Outdoor",
       "color": "Natural Brown / Putih Canvas",
       "weight": "22 kg",
@@ -349,7 +344,7 @@ export const products: Product[] = [
       }
     ],
     "specs": {
-      "dimensions": "\u00d8 Meja 100 cm, Payung 2.5 m",
+      "dimensions": "Ø Meja 100 cm, Payung 2.5 m",
       "material": "Kayu Jati TPK + Kain Parasut Tebal",
       "color": "Natural Teak Oil",
       "weight": "38 kg",
@@ -390,7 +385,7 @@ export const products: Product[] = [
       }
     ],
     "specs": {
-      "dimensions": "\u00d8 Meja 120 cm, Payung 3 m",
+      "dimensions": "Ø Meja 120 cm, Payung 3 m",
       "material": "Kayu Jati Solid Finishing Teak Oil",
       "color": "Natural Wood / Hijau Daun",
       "weight": "50 kg",
@@ -436,7 +431,7 @@ export const products: Product[] = [
       }
     ],
     "specs": {
-      "dimensions": "\u00d8 Payung 250 cm, Tinggi 240 cm",
+      "dimensions": "Ø Payung 250 cm, Tinggi 240 cm",
       "material": "Kayu Jati Pilihan + Kain Sunproof",
       "color": "Natural Honey / Merah Maroon",
       "weight": "20 kg",
@@ -684,11 +679,6 @@ export const products: Product[] = [
         "url": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_123316_WhatsApp.jpg",
         "alt": "Meja Makan Resto Outdoor Kayu Jati - PayungJati Jepara 1",
         "isPrimary": true
-      },
-      {
-        "url": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_123316_WhatsApp.jpg",
-        "alt": "Meja Makan Resto Outdoor Kayu Jati - PayungJati Jepara 2",
-        "isPrimary": false
       }
     ],
     "specs": {
@@ -774,7 +764,7 @@ export const products: Product[] = [
       }
     ],
     "specs": {
-      "dimensions": "\u00d8 Meja 120 cm, Payung 2.5 m",
+      "dimensions": "Ø Meja 120 cm, Payung 2.5 m",
       "material": "Kayu Jati Grade A Export",
       "color": "Natural Teak Brown",
       "weight": "52 kg",
@@ -927,30 +917,30 @@ export const banners: Banner[] = [
     "title": "Spesialis Meja Payung Kafe & Restoran",
     "subtitle": "Paket Komplit 1 Meja + 4 Kursi + Payung Parasut Tahan Cuaca",
     "image": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_151341_WhatsApp.jpg",
+    "linkUrl": "/category/meja-payung-kafe",
     "ctaText": "Lihat Paket Kafe",
-    "ctaLink": "/category/meja-payung-kafe",
     "isActive": true,
-    "order": 1
+    "sortOrder": 1
   },
   {
     "id": "b2",
     "title": "Koleksi Sunbed & Lounger Kolam Renang",
     "subtitle": "Kayu Jati Solid Sanded Smooth dengan Bantal Busa Waterproof",
     "image": "https://payungjati.com/wp-content/uploads/2021/06/Image_1623659803088.png",
+    "linkUrl": "/category/sunbed-lounger-kolam",
     "ctaText": "Eksplor Sunbed",
-    "ctaLink": "/category/sunbed-lounger-kolam",
     "isActive": true,
-    "order": 2
+    "sortOrder": 2
   },
   {
     "id": "b3",
     "title": "Ayunan Jati & Saung Gazebo Taman",
     "subtitle": "Hadirkan Nuansa Resort Tropis di Halaman Rumah Anda",
     "image": "https://payungjati.com/wp-content/uploads/2020/10/PhotoText-1544833030660.jpg",
+    "linkUrl": "/category/ayunan-jati-outdoor",
     "ctaText": "Lihat Koleksi Taman",
-    "ctaLink": "/category/ayunan-jati-outdoor",
     "isActive": true,
-    "order": 3
+    "sortOrder": 3
   }
 ];
 
@@ -959,84 +949,220 @@ export const blogPosts: BlogPost[] = [
     "id": "blog-1",
     "title": "5 Tips Menata Area Outdoor Kafe dengan Meja Payung Kayu Jati",
     "slug": "5-tips-menata-area-outdoor-kafe-meja-payung-jati",
-    "excerpt": "Maksimalkan kapasitas tempat duduk dan estetika visual kafe Anda dengan pemilihan ukuran meja dan warna payung yang tepat.",
-    "content": "Area outdoor kafe merupakan daya tarik utama bagi pengunjung yang ingin menikmati udara segar dan suasana santai. Menggunakan meja payung berbahan kayu jati solid memberikan sentuhan alami sekaligus ketahanan terhadap cuaca ekstrem. Pastikan memperhatikan jarak antar meja minimal 1.5 meter agar sirkulasi pelayan dan tamu tetap leluasa...",
+    "excerpt": "Maksimalkan kapasitas duduk, kenyamanan pengunjung, dan estetika Instagramable di area outdoor kafe dengan penataan meja payung jati yang presisi.",
+    "content": "Area outdoor kafe kini menjadi salah satu faktor utama pengunjung betah berlama-lama sekaligus berfoto. Memilih set meja payung berbahan kayu jati solid tidak hanya memberi kesan hangat dan natural, tetapi juga jauh lebih hemat biaya perawatan jangka panjang dibanding bahan besi atau plastik biasa.",
+    "sections": [
+      {
+        "heading": "1. Hitung Jarak Sirkulasi Antar Payung Minimal 1,2 – 1,5 Meter",
+        "paragraphs": [
+          "Kesalahan paling umum saat menata kafe outdoor adalah memaksakan terlalu banyak meja sehingga kanopi payung saling bertabrakan saat dibuka atau diterpa angin.",
+          "Untuk payung berdiameter 2,5 meter, sisakan jarak antar tepi kanopi minimal 60–80 cm agar pramusaji tetap leluasa melintas sambil membawa nampan."
+        ],
+        "bullets": [
+          "Payung Ø 2,5 m ideal untuk meja bundar Ø 100–120 cm (4 kursi).",
+          "Payung Ø 3,0 m cocok untuk meja panjang resto atau 6 kursi santai.",
+          "Gunakan meja kotak 100x100 cm jika layout lahan memanjang dan sempit."
+        ]
+      },
+      {
+        "heading": "2. Sesuaikan Warna Kain Payung dengan Identitas Brand Kafe",
+        "paragraphs": [
+          "Warna kain payung menentukan atmosfer cahaya di bawah meja. Kain berwarna putih tulang (broken white), cream, atau hijau olive memantulkan panas dengan baik sekaligus menciptakan tone foto makanan yang natural.",
+          "Anda juga bisa menambahkan sablon logo kafe di 2 atau 4 sisi rumbai kain payung sebagai media branding gratis yang langsung terlihat dari pinggir jalan."
+        ]
+      },
+      {
+        "heading": "3. Pilih Kursi Lipat atau Kursi Stacking untuk Operasional Cepat",
+        "paragraphs": [
+          "Pada jam tutup kafe atau saat hujan deras tiba-tiba, staf membutuhkan furnitur yang mudah dirapikan. Kursi lipat jati dan kursi model stacking (dapat ditumpuk) memangkas waktu beres-beres hingga 50% sekaligus menghemat ruang gudang."
+        ]
+      }
+    ],
     "coverImage": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_151341_WhatsApp.jpg",
     "category": "Tips Bisnis Kafe",
     "tags": [
       "meja payung kafe",
       "outdoor kafe",
-      "tata ruang"
+      "tata ruang",
+      "bisnis resto"
     ],
     "author": "Tim Desain PayungJati",
-    "readTime": "4 min read",
+    "readTime": "4 menit baca",
+    "isPublished": true,
     "publishedAt": "2024-03-01T08:00:00Z",
-    "isActive": true
+    "metaTitle": "5 Tips Menata Area Outdoor Kafe dengan Meja Payung Kayu Jati | PayungJati",
+    "metaDescription": "Panduan praktis menata layout meja payung kayu jati untuk kafe dan restoran outdoor agar nyaman, rapi, dan tahan cuaca."
   },
   {
     "id": "blog-2",
-    "title": "Panduan Memilih Kain Payung Outdoor: Parasut, Drill, atau Sunproof?",
+    "title": "Panduan Memilih Kain Payung Outdoor: Parasut, Kantata Drill, atau Sunproof?",
     "slug": "panduan-memilih-kain-payung-outdoor-parasut-drill-sunproof",
-    "excerpt": "Ketahui perbedaan ketahanan air, perlindungan sinar UV, dan keawetan warna masing-masing jenis kain payung outdoor.",
-    "content": "Kain payung adalah komponen penentu kenyamanan peneduh outdoor. Kain parasut polyester memiliki keunggulan tahan air (water-repellent) tinggi dan ringan, sementara kain drill menawarkan tekstur kanvas klasik. Untuk proyek hospitality premium, kain sunproof dengan ketahanan UV 5 tahun menjadi pilihan investasi terbaik...",
+    "excerpt": "Ketahui perbedaan ketahanan air, perlindungan sinar UV, tekstur, dan usia pakai masing-masing jenis kain payung agar tepat sesuai anggaran Anda.",
+    "content": "Kain payung merupakan garda terdepan yang melindungi pelanggan dari terik matahari tropis dan gerimis. Memahami karakteristik tiap jenis kain akan membantu Anda menentukan investasi yang paling tepat untuk taman rumah, kafe, maupun resort pantai.",
+    "sections": [
+      {
+        "heading": "1. Kain Parasut Polyester (Waterproof & Ekonomis)",
+        "paragraphs": [
+          "Kain parasut berlapis waterproof sangat populer untuk kafe dan taman rumah karena ringan, cepat kering setelah hujan, dan tersedia dalam puluhan pilihan warna cerah.",
+          "Perawatannya sangat praktis—cukup disemprot air bersih jika berdebu."
+        ],
+        "bullets": [
+          "Kelebihan: Anti air sangat baik, ringan dibuka-tutup, harga paling terjangkau.",
+          "Cocok untuk: Kafe harian, halaman rumah, event bazar outdoor."
+        ]
+      },
+      {
+        "heading": "2. Kain Kanvas / Kantata Drill (Tebal & Elegan)",
+        "paragraphs": [
+          "Kain drill menawarkan tekstur tenun yang lebih tebal, tidak mengilap, dan memberikan nuansa resort klasik. Kemampuan meredam panas matahari lebih terasa adem dibanding kain tipis."
+        ],
+        "bullets": [
+          "Kelebihan: Tampilan doff mewah, lebih sejuk di bawah terik matahari.",
+          "Cocok untuk: Taman rumah premium, bistro, dan area rooftop."
+        ]
+      },
+      {
+        "heading": "3. Kain Sunproof / Olefin (Standar Hotel & Beach Club)",
+        "paragraphs": [
+          "Untuk proyek hotel, villa, dan beach club yang terpapar sinar matahari penuh dan angin laut setiap hari, kain Sunproof adalah standar industri terbaik. Warnanya dijamin tahan pudar bertahun-tahun dan anti jamur."
+        ]
+      }
+    ],
     "coverImage": "https://payungjati.com/wp-content/uploads/2021/06/Image_1615294268059.png",
     "category": "Panduan Material",
     "tags": [
       "kain payung",
       "waterproof",
-      "anti uv"
+      "anti uv",
+      "sunproof"
     ],
-    "author": "Pakar Material Outdoor",
-    "readTime": "5 min read",
-    "publishedAt": "2024-03-05T09:30:00Z",
-    "isActive": true
+    "author": "Tim Produksi Jepara",
+    "readTime": "5 menit baca",
+    "isPublished": true,
+    "publishedAt": "2024-03-08T09:30:00Z",
+    "metaTitle": "Perbandingan Kain Payung Outdoor: Parasut, Drill & Sunproof | PayungJati",
+    "metaDescription": "Pelajari perbedaan kain parasut, kanvas drill, dan sunproof untuk payung kafe dan payung taman kayu jati."
   },
   {
     "id": "blog-3",
-    "title": "Rahasia Merawat Furniture Kayu Jati Outdoor agar Tahan Puluhan Tahun",
+    "title": "Rahasia Merawat Furniture Kayu Jati Outdoor agar Awet Puluhan Tahun",
     "slug": "rahasia-merawat-furniture-kayu-jati-outdoor-awet-puluhan-tahun",
-    "excerpt": "Cara mudah membersihkan jamur, mengaplikasikan teak oil berkala, dan menjaga keindahan urat kayu jati asli Jepara.",
-    "content": "Kayu jati secara alami memiliki kandungan minyak dan silika tinggi yang membuatnya tahan rayap dan air hujan. Namun untuk menjaga warna madu keemasannya tidak pudar menjadi patina perak, Anda dapat mengoleskan teak oil secara tipis setiap 6-12 bulan sekali...",
+    "excerpt": "Langkah sederhana membersihkan lumut, mengaplikasikan teak oil berkala, dan merawat engsel payung agar mebel jati tetap kokoh seperti baru.",
+    "content": "Kayu jati asli memiliki kandungan minyak alami (tectona oil) dan silika tinggi yang menjadikannya tahan terhadap rayap serta perubahan cuaca ekstrem. Meski sangat tangguh, perawatan berkala yang tepat akan menjaga warna hangatnya tetap prima selama puluhan tahun.",
+    "sections": [
+      {
+        "heading": "1. Bersihkan Debu & Sisa Air Hujan Secara Rutin",
+        "paragraphs": [
+          "Cukup gunakan sikat berbulu lembut dan air sabun ringan (sabun cuci piring encer) setiap 1–2 bulan sekali untuk mengangkat debu, getah daun, atau bercak minuman kopi di permukaan meja."
+        ]
+      },
+      {
+        "heading": "2. Aplikasikan Teak Oil Setiap 6–12 Bulan Sekali",
+        "paragraphs": [
+          "Jika mebel diletakkan di area terbuka penuh tanpa atap, sinar UV perlahan akan mengubah permukaan jati menjadi abu-abu keperakan (patina). Untuk mengembalikan warna madu keemasan khas jati Jepara, amplas halus nomor 240 mengikuti arah serat lalu oleskan Teak Oil tipis menggunakan kain bersih."
+        ],
+        "bullets": [
+          "Pastikan kayu benar-benar kering sebelum pengolesan Teak Oil.",
+          "Hindari vernis mengilap tebal yang mudah mengelupas saat terkena panas hujan."
+        ]
+      },
+      {
+        "heading": "3. Lipat Payung Saat Angin Kencang atau Tutup Kafe",
+        "paragraphs": [
+          "Biasakan menurunkan dan mengikat kanopi payung saat badai angin atau setelah jam operasional selesai. Kebiasaan sederhana ini menjaga jari-jari kayu dan kain tetap awet dua kali lipat lebih lama."
+        ]
+      }
+    ],
     "coverImage": "https://payungjati.com/wp-content/uploads/2021/06/Image_1623659803088.png",
     "category": "Perawatan Mebel",
     "tags": [
       "perawatan jati",
       "teak oil",
-      "outdoor maintenance"
+      "outdoor maintenance",
+      "kayu jati"
     ],
-    "author": "Pengrajin Jepara",
-    "readTime": "4 min read",
-    "publishedAt": "2024-03-10T11:00:00Z",
-    "isActive": true
+    "author": "Pengrajin PayungJati",
+    "readTime": "4 menit baca",
+    "isPublished": true,
+    "publishedAt": "2024-03-15T11:00:00Z",
+    "metaTitle": "Cara Merawat Furniture Kayu Jati Outdoor agar Tahan Lama | PayungJati",
+    "metaDescription": "Tips perawatan meja payung, sunbed, dan kursi kayu jati outdoor agar bebas jamur dan tetap cantik puluhan tahun."
+  },
+  {
+    "id": "blog-4",
+    "title": "Cara Memilih Sunbed & Lounger Kayu Jati Terbaik untuk Kolam Renang Villa",
+    "slug": "cara-memilih-sunbed-lounger-kayu-jati-kolam-renang-villa",
+    "excerpt": "Hal penting yang wajib diperhatikan pemilik villa dan hotel saat memesan kursi rebah tepi kolam: finishing, roda, sandaran, dan busa waterproof.",
+    "content": "Area tepi kolam renang (pool deck) memiliki tingkat kelembapan tinggi dan paparan air berklorin. Memilih kursi sunbed kayu jati yang dirancang khusus untuk area basah akan meningkatkan kenyamanan tamu sekaligus memperkuat citra eksklusif properti Anda.",
+    "sections": [
+      {
+        "heading": "1. Pilih Finishing Sanded Smooth (Natural Halus Tanpa Pernis Tebal)",
+        "paragraphs": [
+          "Untuk tepi kolam renang, finishing terbaik justru natural halus (sanded smooth) atau teak oil tipis. Permukaan kayu tidak licin saat basah, nyaman menyentuh kulit, dan tidak meninggalkan bekas belang akibat cipratan air kaporit."
+        ]
+      },
+      {
+        "heading": "2. Fitur Multi-Reclining & Roda Belakang Sangat Membantu Tamu",
+        "paragraphs": [
+          "Pastikan sandaran punggung memiliki minimal 4 tingkat kemiringan—dari posisi duduk membaca hingga rebah penuh untuk berjemur. Roda belakang berlapis karet juga memudahkan staf hotel memindahkan sunbed tanpa menggores lantai batu alam."
+        ],
+        "bullets": [
+          "Tambahkan meja kecil (side table) di antara 2 sunbed untuk menaruh minuman.",
+          "Gunakan matras busa waterproof dengan sarung ritsleting yang mudah dicuci."
+        ]
+      }
+    ],
+    "coverImage": "https://payungjati.com/wp-content/uploads/2020/10/PhotoText-1540868089791.jpg",
+    "category": "Inspirasi Resort",
+    "tags": [
+      "sunbed",
+      "lounger",
+      "kolam renang",
+      "villa"
+    ],
+    "author": "Konsultan Proyek PayungJati",
+    "readTime": "3 menit baca",
+    "isPublished": true,
+    "publishedAt": "2024-03-22T10:00:00Z",
+    "metaTitle": "Panduan Memilih Sunbed & Lounger Kolam Renang Kayu Jati | PayungJati",
+    "metaDescription": "Tips memilih kursi sunbed dan lounger jati untuk kolam renang villa, resort, dan hotel."
   }
 ];
 
 export function getCategoryBySlug(slug: string): Category | undefined {
-  return categories.find((c) => c.slug === slug);
+  return categories.find((c) => c.slug === slug || c.id === slug);
 }
 
 export function getProductBySlug(slug: string): Product | undefined {
   return products.find((p) => p.slug === slug);
 }
 
-export function getProductsByCategory(categorySlug: string): Product[] {
-  const cat = getCategoryBySlug(categorySlug);
+export function getProductsByCategory(categorySlugOrId: string): Product[] {
+  const cat = categories.find(
+    (c) => c.slug === categorySlugOrId || c.id === categorySlugOrId
+  );
   if (!cat) return [];
-  return products.filter((p) => p.categoryId === cat.id);
+  return products.filter((p) => p.isActive && p.categoryId === cat.id);
 }
 
 export function getFeaturedProducts(): Product[] {
-  return products.filter((p) => p.isFeatured);
+  return products.filter((p) => p.isActive && p.isFeatured);
 }
 
-export function getRelatedProducts(productId: string, limit = 4): Product[] {
-  const target = products.find((p) => p.id === productId);
-  if (!target) return products.slice(0, limit);
-  return products
-    .filter((p) => p.id !== productId && p.categoryId === target.categoryId)
-    .slice(0, limit);
+export function getRelatedProducts(productOrId: Product | string, limit = 4): Product[] {
+  const targetId = typeof productOrId === "string" ? productOrId : productOrId.id;
+  const target = products.find((p) => p.id === targetId);
+  if (!target) return products.filter((p) => p.isActive).slice(0, limit);
+  const sameCategory = products.filter(
+    (p) => p.isActive && p.id !== targetId && p.categoryId === target.categoryId
+  );
+  if (sameCategory.length >= limit) return sameCategory.slice(0, limit);
+  const others = products.filter(
+    (p) => p.isActive && p.id !== targetId && p.categoryId !== target.categoryId
+  );
+  return [...sameCategory, ...others].slice(0, limit);
 }
 
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {
-  return blogPosts.find((b) => b.slug === slug);
+  return blogPosts.find((b) => b.slug === slug && b.isPublished);
 }

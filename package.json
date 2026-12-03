@@ -7,7 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "build:cf": "npx @cloudflare/next-on-pages@latest"
+    "build:cf": "opennextjs-cloudflare build",
+    "preview:cf": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy:cf": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "db:init:local": "wrangler d1 execute payungjati-db --local --file=./cloudflare/d1/schema.sql",
+    "db:seed:local": "wrangler d1 execute payungjati-db --local --file=./cloudflare/d1/seed.sql",
+    "db:init:remote": "wrangler d1 execute payungjati-db --remote --file=./cloudflare/d1/schema.sql",
+    "db:seed:remote": "wrangler d1 execute payungjati-db --remote --file=./cloudflare/d1/seed.sql",
+    "media:migrate": "node scripts/migrate-images-to-r2.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.116.0",
@@ -34,5 +41,5 @@
     "typescript": "^5",
     "wrangler": "^4.131.2"
   },
-  "description": "Website Resmi PayungJati Jepara - Produsen Meja Payung Kafe, Taman & Furniture Outdoor Jati Jepara"
+  "description": "Website Resmi PayungJati Jepara \u2014 Produsen Meja Payung Kafe, Taman & Furniture Outdoor Kayu Jati (Full Cloudflare Stack)"
 }

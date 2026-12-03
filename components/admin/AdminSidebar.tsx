@@ -2,15 +2,27 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Package, Tag, MessageSquare, FileText, Image, Settings, ExternalLink, Menu, X } from "lucide-react";
+import {
+  LayoutDashboard,
+  Package,
+  Tag,
+  MessageSquare,
+  FileText,
+  Image as ImageIcon,
+  Settings,
+  ExternalLink,
+  Menu,
+  X,
+  Umbrella,
+} from "lucide-react";
 
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/products", label: "Produk", icon: Package },
   { href: "/admin/categories", label: "Kategori", icon: Tag },
   { href: "/admin/orders", label: "Inquiry WA", icon: MessageSquare },
-  { href: "/admin/blog", label: "Blog", icon: FileText },
-  { href: "/admin/banners", label: "Banner", icon: Image },
+  { href: "/admin/blog", label: "Tips & Blog", icon: FileText },
+  { href: "/admin/banners", label: "Banner", icon: ImageIcon },
   { href: "/admin/settings", label: "Pengaturan", icon: Settings },
 ];
 
@@ -18,10 +30,11 @@ export default function AdminSidebar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const isActive = (href: string, exact?: boolean) => exact ? pathname === href : pathname.startsWith(href);
+  const isActive = (href: string, exact?: boolean) =>
+    exact ? pathname === href : pathname.startsWith(href);
 
   const renderNavLinks = () => (
-    <nav style={{ padding: "16px 12px", flex: 1, overflowY: "auto" }}>
+    <nav className="flex-1 overflow-y-auto px-3 py-4">
       {navItems.map(({ href, label, icon: Icon, exact }) => {
         const active = isActive(href, exact);
         return (
@@ -29,26 +42,15 @@ export default function AdminSidebar() {
             key={href}
             href={href}
             onClick={() => setMobileOpen(false)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "12px",
-              padding: "11px 12px",
-              borderRadius: "8px",
-              marginBottom: "4px",
-              color: active ? "white" : "rgba(255,255,255,0.6)",
-              background: active ? "rgba(201,169,110,0.2)" : "transparent",
-              textDecoration: "none",
-              fontSize: "14px",
-              fontWeight: active ? "600" : "500",
-              transition: "var(--transition)",
-            }}
+            className={`mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+              active
+                ? "bg-[#A66E38]/25 font-semibold text-white"
+                : "font-medium text-white/70 hover:bg-white/10 hover:text-white"
+            }`}
           >
-            <Icon size={18} style={{ color: active ? "var(--color-accent)" : "rgba(255,255,255,0.6)" }} />
+            <Icon className={`h-[18px] w-[18px] ${active ? "text-[#E6B980]" : "text-white/65"}`} />
             <span>{label}</span>
-            {active && (
-              <div style={{ width: "6px", height: "6px", background: "var(--color-accent)", borderRadius: "50%", marginLeft: "auto" }} />
-            )}
+            {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#E6B980]" />}
           </Link>
         );
       })}
@@ -57,146 +59,105 @@ export default function AdminSidebar() {
 
   return (
     <>
-      {/* ===== DESKTOP SIDEBAR ===== */}
       <aside className="admin-sidebar">
-        {/* Logo */}
-        <div style={{ padding: "24px 20px 20px", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "4px" }}>
-            <div style={{ width: "32px", height: "32px", background: "var(--color-accent)", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-heading)", fontWeight: "800", fontSize: "16px", color: "white" }}>L</div>
-            <span style={{ fontFamily: "var(--font-heading)", fontWeight: "700", fontSize: "18px", color: "white" }}>LuxiWood</span>
+        <div className="border-b border-white/10 px-5 py-6">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#A66E38] text-white">
+              <Umbrella className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="font-editorial text-lg font-bold leading-none text-white">
+                PayungJati
+              </div>
+              <div className="mt-1 text-[10px] font-semibold uppercase tracking-widest text-[#E6B980]">
+                Admin CMS
+              </div>
+            </div>
           </div>
-          <p style={{ fontSize: "11px", color: "rgba(255,255,255,0.4)", paddingLeft: "42px" }}>Admin Panel</p>
         </div>
 
-        {/* Links */}
         {renderNavLinks()}
 
-        {/* Footer Link */}
-        <div style={{ padding: "16px 12px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
-          <Link href="/" target="_blank" style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", borderRadius: "8px", color: "rgba(255,255,255,0.6)", fontSize: "13px", textDecoration: "none" }}>
-            <ExternalLink size={15} /> Lihat Website
+        <div className="border-t border-white/10 p-3">
+          <Link
+            href="/"
+            target="_blank"
+            className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-white/75 transition hover:bg-white/10 hover:text-white"
+          >
+            <ExternalLink className="h-4 w-4" />
+            <span>Lihat Website Toko</span>
           </Link>
         </div>
       </aside>
 
-      {/* ===== MOBILE TOP HEADER ===== */}
       <header className="admin-mobile-header">
         <button
+          type="button"
           onClick={() => setMobileOpen(true)}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "8px",
-            background: "var(--color-bg)",
-            border: "1px solid var(--color-border)",
-            borderRadius: "8px",
-            padding: "8px 12px",
-            cursor: "pointer",
-            color: "var(--color-primary)",
-            fontSize: "13px",
-            fontWeight: "600",
-          }}
           aria-label="Buka Menu Admin"
+          className="inline-flex items-center gap-2 rounded-lg border border-[#E5DDD0] bg-[#FAF7F2] px-3 py-1.5 text-xs font-semibold text-[#163826]"
         >
-          <Menu size={18} />
+          <Menu className="h-4 w-4" />
           <span>Menu</span>
         </button>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <div style={{ width: "26px", height: "26px", background: "var(--color-accent)", borderRadius: "6px", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontSize: "13px", fontWeight: "800", fontFamily: "var(--font-heading)" }}>L</div>
-          <span style={{ fontWeight: "700", fontSize: "15px", color: "var(--color-primary)", fontFamily: "var(--font-heading)" }}>Admin Panel</span>
+        <div className="flex items-center gap-2">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#163826] text-[#E6B980]">
+            <Umbrella className="h-4 w-4" />
+          </div>
+          <span className="font-editorial text-sm font-bold text-[#163826]">
+            Admin PayungJati
+          </span>
         </div>
 
         <Link
           href="/"
           target="_blank"
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: "4px",
-            fontSize: "12px",
-            fontWeight: "600",
-            color: "var(--color-accent)",
-            textDecoration: "none",
-            background: "rgba(201,169,110,0.1)",
-            padding: "6px 10px",
-            borderRadius: "6px",
-          }}
+          className="inline-flex items-center gap-1 rounded-md bg-[#EFE9DE] px-2.5 py-1.5 text-xs font-semibold text-[#875628]"
         >
-          Toko <ExternalLink size={12} />
+          <span>Toko</span>
+          <ExternalLink className="h-3 w-3" />
         </Link>
       </header>
 
-      {/* ===== MOBILE SLIDE-IN DRAWER ===== */}
       {mobileOpen && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex" }}>
-          {/* Backdrop Overlay */}
+        <div className="fixed inset-0 z-50 flex">
           <div
             onClick={() => setMobileOpen(false)}
-            style={{
-              position: "fixed",
-              inset: 0,
-              background: "rgba(26,26,46,0.6)",
-              backdropFilter: "blur(4px)",
-              transition: "opacity 0.3s ease",
-            }}
+            className="fixed inset-0 bg-[#0F261A]/60 backdrop-blur-xs"
           />
-
-          {/* Drawer Content */}
-          <div
-            style={{
-              position: "relative",
-              width: "280px",
-              maxWidth: "85vw",
-              background: "var(--color-primary)",
-              height: "100%",
-              display: "flex",
-              flexDirection: "column",
-              zIndex: 1001,
-              boxShadow: "4px 0 24px rgba(0,0,0,0.4)",
-              animation: "fadeInUp 0.25s ease",
-            }}
-          >
-            {/* Drawer Header with Close Button */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 16px", borderBottom: "1px solid rgba(255,255,255,0.08)" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                <div style={{ width: "30px", height: "30px", background: "var(--color-accent)", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "var(--font-heading)", fontWeight: "800", fontSize: "15px", color: "white" }}>L</div>
+          <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-[#163826] shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#A66E38] text-white">
+                  <Umbrella className="h-4 w-4" />
+                </div>
                 <div>
-                  <div style={{ fontFamily: "var(--font-heading)", fontWeight: "700", fontSize: "16px", color: "white" }}>LuxiWood</div>
-                  <div style={{ fontSize: "10px", color: "rgba(255,255,255,0.4)" }}>Admin Panel</div>
+                  <div className="font-editorial text-base font-bold text-white">PayungJati</div>
+                  <div className="text-[10px] uppercase tracking-wider text-[#E6B980]">
+                    Admin Panel
+                  </div>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setMobileOpen(false)}
-                style={{
-                  background: "rgba(255,255,255,0.1)",
-                  border: "none",
-                  borderRadius: "8px",
-                  color: "white",
-                  padding: "6px",
-                  cursor: "pointer",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
                 aria-label="Tutup Menu"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white"
               >
-                <X size={18} />
+                <X className="h-4 w-4" />
               </button>
             </div>
-
-            {/* Navigation links */}
             {renderNavLinks()}
-
-            {/* Footer inside drawer */}
-            <div style={{ padding: "16px 12px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+            <div className="border-t border-white/10 p-3">
               <Link
                 href="/"
                 target="_blank"
                 onClick={() => setMobileOpen(false)}
-                style={{ display: "flex", alignItems: "center", gap: "10px", padding: "10px 12px", borderRadius: "8px", color: "rgba(255,255,255,0.6)", fontSize: "13px", textDecoration: "none" }}
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold text-white/75"
               >
-                <ExternalLink size={15} /> Buka Toko (Halaman Depan)
+                <ExternalLink className="h-4 w-4" />
+                <span>Buka Website Toko</span>
               </Link>
             </div>
           </div>

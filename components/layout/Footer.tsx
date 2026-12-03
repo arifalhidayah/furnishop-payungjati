@@ -1,102 +1,157 @@
 "use client";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MapPin, Phone, Mail, Umbrella } from "lucide-react";
-import { siteSettings } from "@/lib/settings";
+import { MapPin, Phone, Mail, Clock, Umbrella } from "lucide-react";
+import { siteSettings, getStoredSettings } from "@/lib/settings";
+import { SiteSettings } from "@/types";
 import { categories } from "@/lib/dummy-data";
+import { buildCustomWALink } from "@/lib/whatsapp";
 import MarketplaceBadges from "@/components/common/MarketplaceBadges";
 import SocialBadges from "@/components/common/SocialBadges";
 
 export default function Footer() {
   const pathname = usePathname();
+  const [settings, setSettings] = useState<SiteSettings>(siteSettings);
+
+  useEffect(() => {
+    setSettings(getStoredSettings());
+    const handleUpdate = () => setSettings(getStoredSettings());
+    window.addEventListener("payungjati_settings_updated", handleUpdate);
+    window.addEventListener("storage", handleUpdate);
+    return () => {
+      window.removeEventListener("payungjati_settings_updated", handleUpdate);
+      window.removeEventListener("storage", handleUpdate);
+    };
+  }, []);
+
   if (pathname.startsWith("/admin")) return null;
 
+  const waHref = buildCustomWALink(
+    settings.waNumber,
+    "Halo Admin PayungJati Jepara, saya ingin bertanya tentang produk mebel outdoor."
+  );
+
   return (
-    <footer className="bg-[#14261C] text-white pt-16 pb-12 border-t border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-          {/* Brand Info */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-[#28533B] flex items-center justify-center text-[#E6B26A]">
-                <Umbrella className="w-5 h-5 text-[#E6B26A]" />
+    <footer className="border-t border-white/10 bg-[#10291B] text-[#E6ECE8]">
+      <div className="section-container py-14 lg:py-16">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          {/* Col 1: Brand & Socials */}
+          <div className="space-y-5 lg:col-span-4">
+            <Link href="/" className="inline-flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#A66E38] text-white shadow-sm">
+                <Umbrella className="h-5 w-5" />
               </div>
               <div>
-                <span className="font-extrabold text-xl text-white tracking-tight leading-none block">
-                  {siteSettings.siteName}
+                <span className="font-editorial block text-xl font-bold leading-none text-white">
+                  {settings.siteName}
                 </span>
-                <span className="text-[10px] uppercase font-bold text-[#E6B26A] tracking-wider">
-                  Mebel Outdoor Jati Jepara
+                <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.18em] text-[#E6B980]">
+                  Mebel Outdoor &amp; Kafe Jati
                 </span>
               </div>
-            </div>
-            <p className="text-sm text-white/70 leading-relaxed">
-              Produsen langsung spesialis meja payung kafe, meja payung taman, sunbed kolam renang, dan ayunan jati solid Jepara. Kualitas kayu jati tahan cuaca untuk kebutuhan residensial dan proyek komersial.
+            </Link>
+
+            <p className="max-w-sm text-sm leading-relaxed text-white/75">
+              Produsen langsung spesialis meja payung kafe, meja payung taman, sunbed kolam renang,
+              ayunan, dan gazebo kayu jati solid Jepara. Tahan cuaca &amp; siap kirim ke seluruh Indonesia.
             </p>
-            <div className="pt-2">
-              <SocialBadges variant="footer" />
-            </div>
-            <div className="pt-2">
+
+            <div className="space-y-4 pt-1">
+              <div>
+                <p className="mb-2.5 text-[11px] font-bold uppercase tracking-[0.15em] text-[#E6B980]">
+                  Ikuti Media Sosial
+                </p>
+                <SocialBadges variant="footer" />
+              </div>
               <MarketplaceBadges variant="footer" />
             </div>
           </div>
 
-          {/* Categories */}
-          <div>
-            <h4 className="font-bold text-sm tracking-wider uppercase text-[#E6B26A] mb-4">
+          {/* Col 2: Kategori Produk */}
+          <div className="lg:col-span-3">
+            <h4 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.16em] text-[#E6B980]">
               Kategori Produk
             </h4>
-            <ul className="space-y-2.5 text-sm text-white/70">
-              {categories.slice(0, 6).map(cat => (
+            <ul className="space-y-2.5 text-sm">
+              {categories.map((cat) => (
                 <li key={cat.id}>
-                  <Link href={`/category/${cat.slug}`} className="hover:text-white transition-colors">
-                    {cat.name}
+                  <Link
+                    href={`/category/${cat.slug}`}
+                    className="inline-flex items-center justify-between gap-2 text-white/75 transition-colors hover:text-white"
+                  >
+                    <span>{cat.name}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Navigation */}
-          <div>
-            <h4 className="font-bold text-sm tracking-wider uppercase text-[#E6B26A] mb-4">
-              Informasi &amp; Layanan
+          {/* Col 3: Navigasi */}
+          <div className="lg:col-span-2">
+            <h4 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.16em] text-[#E6B980]">
+              Navigasi
             </h4>
-            <ul className="space-y-2.5 text-sm text-white/70">
-              <li><Link href="/about" className="hover:text-white transition-colors">Tentang PayungJati</Link></li>
-              <li><Link href="/products" className="hover:text-white transition-colors">Semua 20 Produk</Link></li>
-              <li><Link href="/blog" className="hover:text-white transition-colors">Tips &amp; Perawatan Mebel</Link></li>
-              <li><Link href="/contact" className="hover:text-white transition-colors">Kontak &amp; Lokasi Workshop</Link></li>
-              <li><Link href="/admin" className="hover:text-white transition-colors">Panel Admin</Link></li>
+            <ul className="space-y-2.5 text-sm">
+              {[
+                { label: "Beranda", href: "/" },
+                { label: "Semua Produk", href: "/products" },
+                { label: "Tentang Kami", href: "/about" },
+                { label: "Tips Outdoor", href: "/blog" },
+                { label: "Kontak Workshop", href: "/contact" },
+                { label: "Cari Produk", href: "/search" },
+              ].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="text-white/75 transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Contact */}
-          <div>
-            <h4 className="font-bold text-sm tracking-wider uppercase text-[#E6B26A] mb-4">
-              Hubungi Workshop
+          {/* Col 4: Workshop & Kontak */}
+          <div className="lg:col-span-3">
+            <h4 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.16em] text-[#E6B980]">
+              Workshop Jepara
             </h4>
-            <div className="space-y-3.5 text-sm text-white/70">
-              <div className="flex gap-2.5 items-start">
-                <MapPin size={16} className="text-[#E6B26A] mt-1 shrink-0" />
-                <span>{siteSettings.address}</span>
-              </div>
-              <div className="flex gap-2.5 items-center">
-                <Phone size={16} className="text-[#E6B26A] shrink-0" />
-                <span>{siteSettings.phone}</span>
-              </div>
-              <div className="flex gap-2.5 items-center">
-                <Mail size={16} className="text-[#E6B26A] shrink-0" />
-                <span>{siteSettings.email}</span>
-              </div>
-            </div>
+            <ul className="space-y-3.5 text-sm text-white/75">
+              <li className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#E6B980]" />
+                <span className="leading-relaxed">{settings.address}</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <Phone className="h-4 w-4 shrink-0 text-[#E6B980]" />
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#5EE88E] transition-colors hover:text-white"
+                >
+                  {settings.phone} (WhatsApp)
+                </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <Mail className="h-4 w-4 shrink-0 text-[#E6B980]" />
+                <a href={`mailto:${settings.email}`} className="transition-colors hover:text-white">
+                  {settings.email}
+                </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <Clock className="h-4 w-4 shrink-0 text-[#E6B980]" />
+                <span>Senin – Sabtu, 08.00 – 17.00 WIB</span>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Bottom copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-white/40 gap-4">
-          <p>© {new Date().getFullYear()} {siteSettings.siteName}. All rights reserved.</p>
-          <p>Produsen Meja Payung Jati &amp; Outdoor Living Jepara.</p>
+        {/* Bottom Bar */}
+        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/55 sm:flex-row">
+          <p>© {new Date().getFullYear()} {settings.siteName}. Seluruh hak cipta dilindungi.</p>
+          <p>Sentral Kerajinan Meja Payung &amp; Mebel Outdoor Kayu Jati Jepara.</p>
         </div>
       </div>
     </footer>

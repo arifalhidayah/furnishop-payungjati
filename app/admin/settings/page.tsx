@@ -466,9 +466,9 @@ export default function AdminSettings() {
             <p style={{ fontSize: "12px", fontWeight: "600", color: "var(--color-text-muted)", marginBottom: "8px" }}>Preview Pesan:</p>
             <pre style={{ fontSize: "13px", color: "var(--color-text)", whiteSpace: "pre-wrap", fontFamily: "monospace" }}>
               {settings.waTemplate
-                .replace("{name}", "Sofa Oslo Minimalis 3-Seater")
-                .replace("{price}", "Rp 7.200.000")
-                .replace("{url}", "https://luxiwood.id/products/sofa-oslo")}
+                .replace("{name}", "Set Meja Magic Payung Kafe 2")
+                .replace("{price}", "Rp 1.282.500")
+                .replace("{url}", "https://payungjati.com/products/set-meja-magic-payung-kafe-2")}
             </pre>
           </div>
         </div>
@@ -519,7 +519,7 @@ export default function AdminSettings() {
           <label style={{ display: "block", fontSize: "13px", fontWeight: "600", marginBottom: "6px" }}>Site URL (tanpa garis miring di akhir)</label>
           <input
             className="input-field"
-            value={(settings as any).siteUrl ?? "https://luxiwood.id"}
+            value={(settings as any).siteUrl ?? "https://payungjati.com"}
             onChange={e => update("siteUrl", e.target.value)}
             placeholder="https://domain-anda.com"
           />
