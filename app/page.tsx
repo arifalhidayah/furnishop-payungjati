@@ -19,6 +19,7 @@ import { products, categories, blogPosts } from "@/lib/dummy-data";
 import { siteSettings } from "@/lib/settings";
 import { buildCustomWALink } from "@/lib/whatsapp";
 import HomeCatalogSection from "@/components/home/HomeCatalogSection";
+import ConnectAndLocationSection from "@/components/home/ConnectAndLocationSection";
 
 export const metadata = {
   title: "PayungJati Jepara — Produsen Meja Payung Kafe & Furniture Outdoor Jati",
@@ -423,6 +424,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* LOKASI WORKSHOP, SOSIAL MEDIA & OFFICIAL MARKETPLACE */}
+      <ConnectAndLocationSection />
 
       {/* BLOG / TIPS OUTDOOR */}
       <section className="border-t border-[#E5DDD0] py-16 lg:py-20">

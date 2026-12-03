@@ -111,6 +111,9 @@ export interface SiteSettings {
   instagram: string;
   facebook: string;
   siteUrl?: string;
+  mapsUrl?: string;
+  mapsEmbedUrl?: string;
+  mapsPlaceName?: string;
   marketplaces?: MarketplaceAccount[];
   socials?: SocialAccount[];
 }

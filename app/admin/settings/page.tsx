@@ -498,13 +498,22 @@ export default function AdminSettings() {
           ))}
         </div>
         <div style={{ marginTop: "16px" }}>
-          <label style={{ display: "block", fontSize: "13px", fontWeight: "600", marginBottom: "6px" }}>Alamat Showroom Lengkap</label>
+          <label style={{ display: "block", fontSize: "13px", fontWeight: "600", marginBottom: "6px" }}>Alamat Workshop / Showroom Lengkap</label>
           <textarea
             className="input-field"
             value={settings.address}
             onChange={e => update("address", e.target.value)}
             rows={2}
             style={{ resize: "vertical" }}
+          />
+        </div>
+        <div style={{ marginTop: "16px" }}>
+          <label style={{ display: "block", fontSize: "13px", fontWeight: "600", marginBottom: "6px" }}>Link Google Maps Lokasi Workshop</label>
+          <input
+            className="input-field"
+            value={(settings as any).mapsUrl ?? "https://maps.app.goo.gl/PnYopdQhNznJbDs79"}
+            onChange={e => update("mapsUrl", e.target.value)}
+            placeholder="https://maps.app.goo.gl/..."
           />
         </div>
       </div>

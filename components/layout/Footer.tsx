@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MapPin, Phone, Mail, Clock, Umbrella } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Umbrella, ExternalLink } from "lucide-react";
 import { siteSettings, getStoredSettings } from "@/lib/settings";
 import { SiteSettings } from "@/types";
 import { categories } from "@/lib/dummy-data";
@@ -121,7 +121,18 @@ export default function Footer() {
             <ul className="space-y-3.5 text-sm text-white/75">
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#E6B980]" />
-                <span className="leading-relaxed">{settings.address}</span>
+                <div className="space-y-1.5">
+                  <span className="block leading-relaxed">{settings.address}</span>
+                  <a
+                    href={settings.mapsUrl || "https://maps.app.goo.gl/PnYopdQhNznJbDs79"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#E6B980] transition-colors hover:text-white"
+                  >
+                    <span>Buka di Google Maps</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="h-4 w-4 shrink-0 text-[#E6B980]" />
