@@ -167,7 +167,7 @@ export default function HomePage() {
               <div className="relative mx-auto max-w-xl lg:max-w-none">
                 <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-[#E5DDD0] bg-[#EFE9DE] shadow-xl">
                   <img
-                    src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=85"
+                    src="/images/hero-alfresco.jpg"
                     alt="Suasana area outdoor kafe dan taman dengan furniture kayu jati"
                     className="h-full w-full object-cover"
                   />

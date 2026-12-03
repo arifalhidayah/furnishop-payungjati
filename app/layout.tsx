@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     siteName: siteSettings.siteName,
     images: [
       {
-        url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&q=80",
+        url: "/images/hero-alfresco.jpg",
         width: 1200,
         height: 630,
         alt: "PayungJati Jepara — Furniture Outdoor Kayu Jati",

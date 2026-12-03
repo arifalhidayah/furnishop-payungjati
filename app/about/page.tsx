@@ -58,7 +58,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-1 items-center gap-8 rounded-3xl border border-[#E5DDD0] bg-white p-6 shadow-xs sm:p-10 lg:grid-cols-12">
           <div className="aspect-[4/3] overflow-hidden rounded-2xl bg-[#EFE9DE] lg:col-span-6">
             <img
-              src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1000&q=85"
+              src="/images/hero-alfresco.jpg"
               alt="Produk outdoor kayu jati PayungJati Jepara"
               className="h-full w-full object-cover"
             />

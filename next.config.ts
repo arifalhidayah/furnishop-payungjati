@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Isolate dev cache from production build so `next build` never corrupts a running `next dev`
+  distDir: process.env.NEXT_DIST_DIR || (process.env.NODE_ENV === "development" ? ".next-dev" : ".next"),
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -33,4 +35,5 @@ const nextConfig: NextConfig = {
     ];
   },
 };
+
 export default nextConfig;
