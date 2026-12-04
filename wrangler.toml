@@ -9,17 +9,18 @@ binding = "ASSETS"
 
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://payungjati.com"
-R2_PUBLIC_URL = "https://media.payungjati.com"
 
-# 1. Buat database D1: npx wrangler d1 create payungjati-db
-# 2. Ganti database_id di bawah dengan UUID hasil perintah tersebut
-[[d1_databases]]
-binding = "DB"
-database_name = "payungjati-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+# ==============================================================================
+# OPSIONAL (TAHAP AKTIVASI DATABASE D1 & STORAGE R2):
+# Hapus tanda '#' di bawah ini SETELAH Anda membuat D1 / R2 di Cloudflare.
+# Membiarkannya dikomentari membuat deploy pertama lewat GitHub langsung sukses.
+# ==============================================================================
 
-# 1. Buat bucket R2: npx wrangler r2 bucket create payungjati-media
-# 2. Aktifkan custom domain media.payungjati.com (atau R2.dev public URL)
-[[r2_buckets]]
-binding = "MEDIA_BUCKET"
-bucket_name = "payungjati-media"
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "payungjati-db"
+# database_id = "GANTI_DENGAN_UUID_D1_ANDA"
+
+# [[r2_buckets]]
+# binding = "MEDIA_BUCKET"
+# bucket_name = "payungjati-media"
