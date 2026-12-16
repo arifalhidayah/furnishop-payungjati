@@ -10,12 +10,14 @@ import {
   Calendar,
   Clock,
   Sparkles,
+  LayoutGrid,
 } from "lucide-react";
 import { products, categories, blogPosts } from "@/lib/dummy-data";
 import { siteSettings } from "@/lib/settings";
 import { buildCustomWALink } from "@/lib/whatsapp";
 import HomeCatalogSection from "@/components/home/HomeCatalogSection";
 import ConnectAndLocationSection from "@/components/home/ConnectAndLocationSection";
+import CategoryIcon from "@/components/common/CategoryIcon";
 
 export const metadata = {
   title: "PayungJati Jepara — Produsen Meja Payung Kafe & Furniture Outdoor Jati",
@@ -171,7 +173,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. KATEGORI PRODUK OUTDOOR (7 Kategori — Langsung & Tanpa Duplikasi) */}
+      {/* 2. KATEGORI PRODUK OUTDOOR (Clean Architectural Icon Grid — Symmetrical 4x2) */}
       <section className="border-b border-[#E5DDD0] bg-[#F4EFE6]/70 py-14 lg:py-18">
         <div className="section-container">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -188,38 +190,66 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+          <div className="grid grid-cols-2 gap-3.5 sm:gap-4 lg:grid-cols-4 lg:gap-5">
             {categories.map((cat) => (
               <Link
                 key={cat.id}
                 href={`/category/${cat.slug}`}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-[#E5DDD0] bg-white shadow-2xs transition-all hover:-translate-y-1 hover:border-[#A66E38] hover:shadow-md"
+                className="group flex flex-col justify-between rounded-2xl border border-[#E5DDD0] bg-white p-4 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#A66E38] hover:shadow-md sm:p-5"
               >
-                <div className="aspect-[16/10] w-full overflow-hidden border-b border-[#F0EAE0] bg-[#EFE9DE]">
-                  <img
-                    src={cat.image}
-                    alt={cat.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col justify-between p-3.5 sm:p-4">
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-sans text-sm font-bold text-[#163826] transition-colors group-hover:text-[#A66E38] sm:text-[15px]">
-                        {cat.name}
-                      </h3>
-                      <span className="shrink-0 rounded-full bg-[#EFE9DE] px-2 py-0.5 text-[10.5px] font-bold text-[#875628]">
-                        {cat.productCount}
-                      </span>
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E5DDD0] bg-[#FAF7F2] text-[#163826] transition-colors duration-300 group-hover:border-[#163826] group-hover:bg-[#163826] group-hover:text-[#E6B980]">
+                      <CategoryIcon slug={cat.slug} className="h-5 w-5" />
                     </div>
-                    <p className="mt-1 line-clamp-2 hidden text-xs leading-relaxed text-[#5C665E] sm:block">
-                      {cat.description}
-                    </p>
+                    <span className="shrink-0 rounded-full bg-[#EFE9DE] px-2.5 py-1 text-[10.5px] font-bold text-[#875628]">
+                      {cat.productCount} Produk
+                    </span>
                   </div>
+
+                  <h3 className="mt-4 font-sans text-sm font-bold leading-snug text-[#163826] transition-colors group-hover:text-[#A66E38] sm:text-[15.5px]">
+                    {cat.name}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#5C665E]">
+                    {cat.description}
+                  </p>
+                </div>
+
+                <div className="mt-4 inline-flex items-center gap-1.5 border-t border-[#F0EAE0] pt-3 text-xs font-bold text-[#163826]/80 transition-colors group-hover:text-[#A66E38]">
+                  <span>Lihat koleksi</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                 </div>
               </Link>
             ))}
+
+            {/* 8th Balancing Action Card — Keeps 4x2 Desktop & 2x4 Mobile/Tablet Symmetrical */}
+            <Link
+              href="/products"
+              className="group flex flex-col justify-between rounded-2xl border border-[#163826] bg-[#163826] p-4 text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-[#1E4A33] hover:shadow-lg sm:p-5"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/12 text-[#E6B980] transition-transform duration-300 group-hover:scale-105">
+                    <LayoutGrid className="h-5 w-5" />
+                  </div>
+                  <span className="shrink-0 rounded-full bg-white/12 px-2.5 py-1 text-[10.5px] font-bold text-[#E6B980]">
+                    {activeProducts.length} Total
+                  </span>
+                </div>
+
+                <h3 className="mt-4 font-sans text-sm font-bold leading-snug text-white sm:text-[15.5px]">
+                  Semua Koleksi Outdoor
+                </h3>
+                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-white/75">
+                  Filter lengkap berdasarkan harga, ukuran meja, atau cari model custom proyek Anda.
+                </p>
+              </div>
+
+              <div className="mt-4 inline-flex items-center gap-1.5 border-t border-white/15 pt-3 text-xs font-bold text-[#E6B980]">
+                <span>Buka Katalog</span>
+                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+              </div>
+            </Link>
           </div>
         </div>
       </section>
