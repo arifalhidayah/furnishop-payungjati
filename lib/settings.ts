@@ -26,7 +26,7 @@ export const siteSettings: SiteSettings = {
     "Jl. Jepara–Bangsri Km. 9, RT 05/RW 01, Srobyong, Kec. Mlonggo, Kab. Jepara, Jawa Tengah 59452",
   email: "order@payungjati.com",
   phone: "+62 813-2562-7074",
-  logoUrl: "/logo.png",
+  logoUrl: "/logo-payungjati.png",
   instagram: "payungjatijepara",
   facebook: "payungjatijepara",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://payungjati.com",

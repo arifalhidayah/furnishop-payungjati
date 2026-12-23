@@ -41,8 +41,8 @@ export default function AdminBanners() {
               Meja Payung &amp; Mebel Outdoor Kayu Jati Solid
             </h2>
             <p className="mt-1.5 text-sm text-[#5C665E]">
-              Layout *Asymmetric Resort Terrace Pavilion* dengan latar penuh terang, panel kaca
-              buram hangat di kiri, dan floating trust strip di bagian bawah.
+              Banner visual bersih penuh tanpa teks overlay, diikuti strip 4 keunggulan, kontak
+              WhatsApp, lokasi workshop, dan Official Marketplace tepat di bawah banner.
             </p>
             <div className="mt-4">
               <Link

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MapPin, Phone, Mail, Clock, Umbrella, ExternalLink } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, ExternalLink } from "lucide-react";
 import { siteSettings, getStoredSettings } from "@/lib/settings";
 import { SiteSettings } from "@/types";
 import { categories } from "@/lib/dummy-data";
@@ -38,18 +38,16 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Col 1: Brand & Socials */}
           <div className="space-y-5 lg:col-span-4">
-            <Link href="/" className="inline-flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#A66E38] text-white shadow-sm">
-                <Umbrella className="h-5 w-5" />
-              </div>
-              <div>
-                <span className="font-editorial block text-xl font-bold leading-none text-white">
-                  {settings.siteName}
-                </span>
-                <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.18em] text-[#E6B980]">
-                  Mebel Outdoor &amp; Kafe Jati
-                </span>
-              </div>
+            <Link
+              href="/"
+              aria-label="PayungJati Jepara"
+              className="inline-flex items-center rounded-2xl bg-[#FAF7F2] px-4 py-2.5 shadow-sm transition-opacity hover:opacity-95"
+            >
+              <img
+                src="/logo-payungjati.png"
+                alt="PayungJati Jepara"
+                className="h-9 w-auto object-contain"
+              />
             </Link>
 
             <p className="max-w-sm text-sm leading-relaxed text-white/75">

@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Search, Umbrella } from "lucide-react";
+import { Menu, X, Search } from "lucide-react";
 import { siteSettings, getStoredSettings } from "@/lib/settings";
 import { SiteSettings } from "@/types";
 import { buildCustomWALink } from "@/lib/whatsapp";
@@ -70,24 +70,22 @@ export default function Header() {
       <header
         className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
           scrolled
-            ? "border-b border-[#E5DDD0] bg-[#FAF7F2]/95 shadow-xs backdrop-blur-md"
-            : "border-b border-[#E5DDD0]/60 bg-[#FAF7F2]/90 backdrop-blur-md"
+            ? "border-b border-[#E5DDD0] bg-[#FAF7F2]/96 shadow-xs backdrop-blur-md"
+            : "border-b border-[#E5DDD0]/70 bg-[#FAF7F2]/94 backdrop-blur-md"
         }`}
       >
-        <div className="section-container flex h-[72px] items-center justify-between gap-4">
-          {/* Brand Logo */}
-          <Link href="/" className="group flex shrink-0 items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#163826] text-[#E6B980] shadow-xs transition-colors group-hover:bg-[#215238]">
-              <Umbrella className="h-5 w-5" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-editorial text-xl font-bold leading-none tracking-tight text-[#163826]">
-                PayungJati
-              </span>
-              <span className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#A66E38]">
-                Jepara Outdoor Teak
-              </span>
-            </div>
+        <div className="section-container flex h-[74px] items-center justify-between gap-4">
+          {/* Official Brand Logo */}
+          <Link
+            href="/"
+            aria-label="PayungJati Jepara — Beranda"
+            className="group flex shrink-0 items-center transition-opacity hover:opacity-90"
+          >
+            <img
+              src="/logo-payungjati.png"
+              alt="PayungJati Jepara"
+              className="h-9 w-auto object-contain sm:h-11"
+            />
           </Link>
 
           {/* Desktop Navigation */}
@@ -116,7 +114,7 @@ export default function Header() {
             })}
           </nav>
 
-          {/* Right Actions — Focused & Calm */}
+          {/* Right Actions */}
           <div className="flex items-center gap-2.5">
             <Link
               href="/search"
@@ -153,7 +151,7 @@ export default function Header() {
       {/* Mobile Drawer */}
       {isOpen && (
         <div
-          className="fixed inset-0 top-[72px] z-30 bg-[#0F261A]/50 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 top-[74px] z-30 bg-[#0F261A]/50 backdrop-blur-xs lg:hidden"
           onClick={() => setIsOpen(false)}
         >
           <div
@@ -198,7 +196,7 @@ export default function Header() {
       )}
 
       {/* Spacer for fixed header */}
-      <div className="h-[72px]" />
+      <div className="h-[74px]" />
     </>
   );
 }

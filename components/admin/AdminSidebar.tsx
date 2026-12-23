@@ -13,7 +13,6 @@ import {
   ExternalLink,
   Menu,
   X,
-  Umbrella,
   Cloud,
 } from "lucide-react";
 import { products, categories, blogPosts } from "@/lib/dummy-data";
@@ -94,17 +93,16 @@ export default function AdminSidebar() {
       {/* Desktop Sidebar */}
       <aside className="admin-sidebar border-r border-white/10">
         <div className="border-b border-white/10 px-5 py-6">
-          <Link href="/admin" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#A66E38] text-white shadow-xs">
-              <Umbrella className="h-5 w-5" />
+          <Link href="/admin" className="block space-y-2">
+            <div className="inline-flex items-center rounded-xl bg-[#FAF7F2] px-3 py-2 shadow-xs">
+              <img
+                src="/logo-payungjati.png"
+                alt="PayungJati Jepara"
+                className="h-7 w-auto object-contain"
+              />
             </div>
-            <div>
-              <div className="font-editorial text-lg font-bold leading-none text-white">
-                PayungJati
-              </div>
-              <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#E6B980]">
-                Admin Studio
-              </div>
+            <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#E6B980]">
+              Admin Studio
             </div>
           </Link>
         </div>
@@ -125,14 +123,13 @@ export default function AdminSidebar() {
           <span>Menu</span>
         </button>
 
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#163826] text-[#E6B980]">
-            <Umbrella className="h-4 w-4" />
-          </div>
-          <span className="font-editorial text-sm font-bold text-[#163826]">
-            Admin PayungJati
-          </span>
-        </div>
+        <Link href="/admin" className="flex items-center gap-2">
+          <img
+            src="/logo-payungjati.png"
+            alt="PayungJati Jepara"
+            className="h-7 w-auto object-contain"
+          />
+        </Link>
 
         <Link
           href="/"
@@ -153,16 +150,12 @@ export default function AdminSidebar() {
           />
           <div className="relative z-10 flex h-full w-72 max-w-[85vw] flex-col bg-[#163826] shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#A66E38] text-white">
-                  <Umbrella className="h-4 w-4" />
-                </div>
-                <div>
-                  <div className="font-editorial text-base font-bold text-white">PayungJati</div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#E6B980]">
-                    Admin Studio
-                  </div>
-                </div>
+              <div className="inline-flex items-center rounded-lg bg-[#FAF7F2] px-2.5 py-1.5">
+                <img
+                  src="/logo-payungjati.png"
+                  alt="PayungJati Jepara"
+                  className="h-6 w-auto object-contain"
+                />
               </div>
               <button
                 type="button"
