@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Package,
@@ -14,29 +14,44 @@ import {
   Menu,
   X,
   Cloud,
+  LogOut,
 } from "lucide-react";
-import { products, categories, blogPosts } from "@/lib/dummy-data";
+import toast from "react-hot-toast";
 
 const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/admin/products", label: "Produk", icon: Package, badge: products.length },
-  { href: "/admin/categories", label: "Kategori", icon: Tag, badge: categories.length },
-  { href: "/admin/orders", label: "Inquiry WA", icon: MessageSquare, badge: 4 },
-  { href: "/admin/blog", label: "Tips Outdoor", icon: FileText, badge: blogPosts.length },
+  { href: "/admin/products", label: "Produk", icon: Package },
+  { href: "/admin/categories", label: "Kategori", icon: Tag },
+  { href: "/admin/orders", label: "Inquiry WA", icon: MessageSquare },
+  { href: "/admin/blog", label: "Tips Outdoor", icon: FileText },
   { href: "/admin/banners", label: "Hero & Banner", icon: ImageIcon },
   { href: "/admin/settings", label: "Pengaturan", icon: Settings },
 ];
 
 export default function AdminSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const isActive = (href: string, exact?: boolean) =>
     exact ? pathname === href : pathname.startsWith(href);
 
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      toast.success("Berhasil keluar dari panel admin.");
+      router.push("/admin/login");
+      router.refresh();
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
   const renderNavLinks = () => (
     <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Navigasi Admin">
-      {navItems.map(({ href, label, icon: Icon, exact, badge }) => {
+      {navItems.map(({ href, label, icon: Icon, exact }) => {
         const active = isActive(href, exact);
         return (
           <Link
@@ -51,15 +66,6 @@ export default function AdminSidebar() {
           >
             <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? "text-white" : "text-[#E6B980]"}`} />
             <span className="flex-1 truncate">{label}</span>
-            {badge !== undefined && (
-              <span
-                className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold ${
-                  active ? "bg-white/20 text-white" : "bg-white/10 text-white/70"
-                }`}
-              >
-                {badge}
-              </span>
-            )}
           </Link>
         );
       })}
@@ -67,12 +73,12 @@ export default function AdminSidebar() {
   );
 
   const renderFooter = () => (
-    <div className="space-y-2.5 border-t border-white/10 p-3.5">
+    <div className="space-y-2 border-t border-white/10 p-3.5">
       <div className="flex items-center gap-2.5 rounded-xl bg-white/8 px-3 py-2.5 text-[11px] text-white/80">
-        <Cloud className="h-4 w-4 shrink-0 text-[#E6B980]" />
+        <Cloud className="h-4 w-4 shrink-0 text-[#5EE88E]" />
         <div className="min-w-0">
-          <div className="font-bold text-white">Cloudflare Stack</div>
-          <div className="truncate text-[10px] text-white/60">Workers • D1 • R2 Ready</div>
+          <div className="font-bold text-white">Cloudflare D1 + R2</div>
+          <div className="truncate text-[10px] text-white/65">Sinkron Semua Perangkat</div>
         </div>
       </div>
 
@@ -85,12 +91,21 @@ export default function AdminSidebar() {
         <ExternalLink className="h-3.5 w-3.5" />
         <span>Buka Website Toko</span>
       </Link>
+
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={loggingOut}
+        className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-400/25 bg-red-500/10 px-3 py-2.5 text-xs font-bold text-red-200 transition hover:bg-red-500/20 hover:text-white disabled:opacity-60"
+      >
+        <LogOut className="h-3.5 w-3.5" />
+        <span>{loggingOut ? "Keluar..." : "Keluar (Logout)"}</span>
+      </button>
     </div>
   );
 
   return (
     <>
-      {/* Desktop Sidebar */}
       <aside className="admin-sidebar border-r border-white/10">
         <div className="border-b border-white/10 px-5 py-6">
           <Link href="/admin" className="block space-y-2">
@@ -111,7 +126,6 @@ export default function AdminSidebar() {
         {renderFooter()}
       </aside>
 
-      {/* Mobile Top Header */}
       <header className="admin-mobile-header">
         <button
           type="button"
@@ -141,7 +155,6 @@ export default function AdminSidebar() {
         </Link>
       </header>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex">
           <div

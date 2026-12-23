@@ -6,6 +6,10 @@ import BottomNav from "@/components/layout/BottomNav";
 import FloatingWhatsApp from "@/components/common/FloatingWhatsApp";
 import { Toaster } from "react-hot-toast";
 import { siteSettings } from "@/lib/settings";
+import { getLiveSiteSettings, getLiveCategories } from "@/lib/repositories/store";
+import { SiteSettingsProvider } from "@/components/providers/SiteSettingsProvider";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteSettings.siteUrl ?? "https://payungjati.com"),
@@ -43,7 +47,12 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const [liveSettings, liveCategories] = await Promise.all([
+    getLiveSiteSettings(),
+    getLiveCategories(),
+  ]);
+
   return (
     <html lang="id">
       <head>
@@ -55,23 +64,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body suppressHydrationWarning className="bg-[#F9F6F0] text-[#181C19] antialiased">
-        <Toaster
-          position="top-right"
-          toastOptions={{
-            duration: 3200,
-            style: {
-              borderRadius: "12px",
-              background: "#163826",
-              color: "#FFFFFF",
-              fontSize: "13.5px",
-            },
-          }}
-        />
-        <Header />
-        <main className="min-h-[calc(100vh-76px)]">{children}</main>
-        <Footer />
-        <FloatingWhatsApp />
-        <BottomNav />
+        <SiteSettingsProvider initialSettings={liveSettings} initialCategories={liveCategories}>
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              duration: 3200,
+              style: {
+                borderRadius: "12px",
+                background: "#163826",
+                color: "#FFFFFF",
+                fontSize: "13.5px",
+              },
+            }}
+          />
+          <Header />
+          <main className="min-h-[calc(100vh-76px)]">{children}</main>
+          <Footer />
+          <FloatingWhatsApp />
+          <BottomNav />
+        </SiteSettingsProvider>
       </body>
     </html>
   );

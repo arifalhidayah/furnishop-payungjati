@@ -1,11 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Play } from "lucide-react";
 import { Product } from "@/types";
 import { formatPrice, discountPercent } from "@/lib/utils";
 import { buildWALink } from "@/lib/whatsapp";
-import { siteSettings, getStoredSettings } from "@/lib/settings";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 
 interface Props {
   product: Product;
@@ -18,26 +18,24 @@ const WA_ICON = (
 );
 
 export default function ProductCard({ product }: Props) {
+  const { settings } = useSiteSettings();
   const primaryImage = product.images.find((i) => i.isPrimary) ?? product.images[0];
+  const hasVideo = Boolean(product.videos && product.videos.length > 0);
   const discount = product.discountPrice
     ? discountPercent(product.price, product.discountPrice)
     : 0;
 
-  const baseUrl = siteSettings.siteUrl ?? "https://payungjati.com";
-  const [waLink, setWaLink] = useState(
-    buildWALink(
-      product,
-      siteSettings.waNumber,
-      siteSettings.waTemplate,
-      `${baseUrl}/products/${product.slug}`
-    )
-  );
-
+  const [origin, setOrigin] = useState(settings.siteUrl ?? "https://payungjati.com");
   useEffect(() => {
-    const settings = getStoredSettings();
-    const clientUrl = `${window.location.origin}/products/${product.slug}`;
-    setWaLink(buildWALink(product, settings.waNumber, settings.waTemplate, clientUrl));
-  }, [product]);
+    setOrigin(window.location.origin);
+  }, []);
+
+  const waLink = buildWALink(
+    product,
+    settings.waNumber,
+    settings.waTemplate,
+    `${origin}/products/${product.slug}`
+  );
 
   const shortDimension = product.specs.dimensions
     ? product.specs.dimensions.split(",")[0]
@@ -45,7 +43,6 @@ export default function ProductCard({ product }: Props) {
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[#E5DDD0] bg-white shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#A66E38] hover:shadow-lg">
-      {/* Image Frame */}
       <Link
         href={`/products/${product.slug}`}
         className="relative block aspect-[4/3] w-full overflow-hidden border-b border-[#F0EAE0] bg-[#EFE9DE]"
@@ -60,7 +57,6 @@ export default function ProductCard({ product }: Props) {
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
 
-        {/* Single Priority Badge (never stacked) */}
         {discount > 0 ? (
           <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#C86428] px-2.5 py-1 text-[10.5px] font-bold tracking-wide text-white shadow-xs">
             Hemat {discount}%
@@ -70,9 +66,15 @@ export default function ProductCard({ product }: Props) {
             Terpopuler
           </span>
         ) : null}
+
+        {hasVideo && (
+          <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-[#163826]/85 px-2.5 py-1 text-[10.5px] font-bold text-white backdrop-blur-xs">
+            <Play className="h-3 w-3 fill-white" />
+            <span>Video</span>
+          </span>
+        )}
       </Link>
 
-      {/* Card Body */}
       <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
@@ -90,13 +92,11 @@ export default function ProductCard({ product }: Props) {
             </h3>
           </Link>
 
-          {/* Differentiating 1-line summary instead of repetitive generic label */}
           <p className="mt-1.5 line-clamp-1 text-xs text-[#5C665E]">
             {product.shortDescription || product.specs.material}
           </p>
         </div>
 
-        {/* Price & Soft-Emerald Action Footer */}
         <div className="mt-4 border-t border-[#F0EAE0] pt-3.5">
           <div className="mb-3 flex items-baseline gap-2">
             <span className="text-lg font-extrabold tracking-tight text-[#163826]">

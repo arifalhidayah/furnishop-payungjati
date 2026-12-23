@@ -27,6 +27,8 @@ export const siteSettings: SiteSettings = {
   email: "order@payungjati.com",
   phone: "+62 813-2562-7074",
   logoUrl: "/logo-payungjati.png",
+  heroBannerUrl: "/images/hero-alfresco.jpg",
+  heroBannerAlt: "Teras kafe outdoor dengan set meja payung kayu jati PayungJati Jepara",
   instagram: "payungjatijepara",
   facebook: "payungjatijepara",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "https://payungjati.com",
@@ -38,41 +40,46 @@ export const siteSettings: SiteSettings = {
   socials: defaultSocials,
 };
 
-const SETTINGS_STORAGE_KEY = "payungjati_site_settings_v3";
+export function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteSettings {
+  if (!partial) return { ...siteSettings };
+  const waNumber =
+    partial.waNumber === "6281234567890" || !partial.waNumber
+      ? siteSettings.waNumber
+      : partial.waNumber;
+  const phone =
+    partial.phone === "+62 812-3456-7890" || !partial.phone
+      ? siteSettings.phone
+      : partial.phone;
+  return {
+    ...siteSettings,
+    ...partial,
+    waNumber,
+    phone,
+    logoUrl: partial.logoUrl || siteSettings.logoUrl,
+    heroBannerUrl: partial.heroBannerUrl || siteSettings.heroBannerUrl,
+    heroBannerAlt: partial.heroBannerAlt || siteSettings.heroBannerAlt,
+    mapsUrl: partial.mapsUrl || siteSettings.mapsUrl,
+    mapsEmbedUrl: partial.mapsEmbedUrl || siteSettings.mapsEmbedUrl,
+    mapsPlaceName: partial.mapsPlaceName || siteSettings.mapsPlaceName,
+    marketplaces:
+      partial.marketplaces && Array.isArray(partial.marketplaces) && partial.marketplaces.length > 0
+        ? partial.marketplaces
+        : defaultMarketplaces,
+    socials:
+      partial.socials && Array.isArray(partial.socials) && partial.socials.length > 0
+        ? partial.socials
+        : defaultSocials,
+  };
+}
+
+const SETTINGS_STORAGE_KEY = "payungjati_site_settings_v4";
 
 export function getStoredSettings(): SiteSettings {
   if (typeof window === "undefined") return siteSettings;
   try {
-    const raw =
-      localStorage.getItem(SETTINGS_STORAGE_KEY) ||
-      localStorage.getItem("payungjati_site_settings_v2");
+    const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
     if (!raw) return siteSettings;
-    const parsed = JSON.parse(raw);
-    const waNumber =
-      parsed.waNumber === "6281234567890" || !parsed.waNumber
-        ? siteSettings.waNumber
-        : parsed.waNumber;
-    const phone =
-      parsed.phone === "+62 812-3456-7890" || !parsed.phone
-        ? siteSettings.phone
-        : parsed.phone;
-    return {
-      ...siteSettings,
-      ...parsed,
-      waNumber,
-      phone,
-      mapsUrl: parsed.mapsUrl || siteSettings.mapsUrl,
-      mapsEmbedUrl: parsed.mapsEmbedUrl || siteSettings.mapsEmbedUrl,
-      mapsPlaceName: parsed.mapsPlaceName || siteSettings.mapsPlaceName,
-      marketplaces:
-        parsed.marketplaces && Array.isArray(parsed.marketplaces) && parsed.marketplaces.length > 0
-          ? parsed.marketplaces
-          : defaultMarketplaces,
-      socials:
-        parsed.socials && Array.isArray(parsed.socials) && parsed.socials.length > 0
-          ? parsed.socials
-          : defaultSocials,
-    };
+    return mergeSiteSettings(JSON.parse(raw));
   } catch {
     return siteSettings;
   }
@@ -84,6 +91,6 @@ export function saveStoredSettings(newSettings: SiteSettings): void {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(newSettings));
     window.dispatchEvent(new Event("payungjati_settings_updated"));
   } catch (e) {
-    console.error("Failed to save settings to localStorage:", e);
+    console.error("Failed to save settings:", e);
   }
 }

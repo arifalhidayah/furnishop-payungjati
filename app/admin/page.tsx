@@ -8,20 +8,40 @@ import {
   Plus,
   Settings,
   ExternalLink,
-  MessageSquare,
+  Image as ImageIcon,
   Cloud,
   CheckCircle2,
+  AlertTriangle,
   MapPin,
 } from "lucide-react";
-import { products, categories, blogPosts } from "@/lib/dummy-data";
-import { siteSettings } from "@/lib/settings";
+import {
+  getLiveProducts,
+  getLiveCategories,
+  getLiveBlogPosts,
+  getLiveSiteSettings,
+} from "@/lib/repositories/store";
+import { getAppCloudflareEnv } from "@/lib/cloudflare";
+import { resolveAdminPassword } from "@/lib/auth";
 import { formatPrice } from "@/lib/utils";
 
-export default function AdminDashboard() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminDashboard() {
+  const [products, categories, blogPosts, settings, env] = await Promise.all([
+    getLiveProducts({ includeInactive: true }),
+    getLiveCategories(),
+    getLiveBlogPosts(),
+    getLiveSiteSettings(),
+    getAppCloudflareEnv(),
+  ]);
+
+  const hasD1 = Boolean(env.DB);
+  const hasR2 = Boolean(env.MEDIA_BUCKET);
+  const { isDefault: usingDefaultPassword } = resolveAdminPassword(env.ADMIN_PASSWORD);
+
   const activeProducts = products.filter((p) => p.isActive).length;
   const featuredProducts = products.filter((p) => p.isFeatured).length;
   const totalViews = products.reduce((sum, p) => sum + (p.views || 0), 0);
-  const publishedPosts = blogPosts.filter((b) => b.isPublished).length;
 
   const stats = [
     {
@@ -42,7 +62,7 @@ export default function AdminDashboard() {
       icon: FileText,
       label: "Artikel Tips Outdoor",
       value: blogPosts.length,
-      sub: `${publishedPosts} dipublikasikan`,
+      sub: "Semua dipublikasikan",
       tone: "bg-[#1FAF53]/12 text-[#146C35]",
     },
     {
@@ -61,7 +81,6 @@ export default function AdminDashboard() {
 
   return (
     <div className="admin-page-container mx-auto max-w-6xl space-y-8">
-      {/* Header Row */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <span className="inline-flex items-center rounded-full bg-[#163826]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#163826]">
@@ -71,8 +90,8 @@ export default function AdminDashboard() {
             Dashboard PayungJati Jepara
           </h1>
           <p className="mt-1 text-sm text-[#5C665E]">
-            Kelola katalog 20 produk outdoor, kategori, artikel tips, lokasi Google Maps, dan kanal
-            marketplace resmi Anda.
+            Kelola katalog produk, foto &amp; video, gambar Hero Banner, lokasi Maps, dan kanal
+            resmi yang sinkron di semua perangkat.
           </p>
         </div>
 
@@ -91,6 +110,18 @@ export default function AdminDashboard() {
           </Link>
         </div>
       </div>
+
+      {usingDefaultPassword && (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-xs text-amber-950">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <div>
+            <strong className="font-bold">Catatan Keamanan Sebelum Serah Terima:</strong> Saat ini
+            login admin masih menggunakan password bawaan. Pastikan Anda menambahkan Secret{" "}
+            <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">ADMIN_PASSWORD</code> di{" "}
+            <strong>Cloudflare Dashboard → Workers → Settings → Variables and Secrets</strong>.
+          </div>
+        </div>
+      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -113,7 +144,6 @@ export default function AdminDashboard() {
 
       {/* Main 2-Col Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Top Products */}
         <div className="rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs lg:col-span-7">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="flex items-center gap-2 font-sans text-base font-bold text-[#163826]">
@@ -135,14 +165,13 @@ export default function AdminDashboard() {
                   {idx + 1}
                 </span>
                 <img
-                  src={p.images[0]?.url}
+                  src={p.images[0]?.url || "/images/hero-alfresco.jpg"}
                   alt={p.name}
                   className="h-11 w-14 shrink-0 rounded-lg border border-[#E5DDD0] object-cover"
                 />
                 <div className="min-w-0 flex-1">
                   <Link
-                    href={`/products/${p.slug}`}
-                    target="_blank"
+                    href={`/admin/products/${p.id}/edit`}
                     className="block truncate text-sm font-bold text-[#163826] hover:text-[#A66E38]"
                   >
                     {p.name}
@@ -163,17 +192,15 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Right Column: Quick Actions + Cloudflare Readiness */}
         <div className="space-y-6 lg:col-span-5">
-          {/* Quick Actions */}
           <div className="rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
             <h2 className="mb-4 font-sans text-base font-bold text-[#163826]">Aksi Cepat</h2>
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
               {[
-                { label: "Tambah Produk Outdoor", href: "/admin/products/new", icon: Plus },
-                { label: "Kelola 7 Kategori", href: "/admin/categories", icon: Tag },
-                { label: "Pantau Inquiry WhatsApp", href: "/admin/orders", icon: MessageSquare },
-                { label: "Atur Lokasi Maps & Sosmed", href: "/admin/settings", icon: Settings },
+                { label: "Tambah Produk + Foto/Video", href: "/admin/products/new", icon: Plus },
+                { label: "Ganti Gambar Hero Banner", href: "/admin/banners", icon: ImageIcon },
+                { label: "Edit Sosmed, Maps & Marketplace", href: "/admin/settings", icon: Settings },
+                { label: "Kelola 7 Kategori Outdoor", href: "/admin/categories", icon: Tag },
               ].map(({ label, href, icon: Icon }) => (
                 <Link
                   key={href}
@@ -189,33 +216,44 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* Cloudflare Stack & Workshop Status Card */}
           <div className="rounded-2xl bg-[#163826] p-6 text-white shadow-sm">
             <div className="flex items-center gap-2.5">
               <Cloud className="h-5 w-5 text-[#E6B980]" />
               <h2 className="font-sans text-sm font-bold text-white">
-                Status Arsitektur Full Cloudflare
+                Status Koneksi Full Cloudflare
               </h2>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-white/75">
-              Skema database D1, seed 20 produk, dan script migrasi foto R2 sudah siap di repositori.
-            </p>
-            <ul className="mt-4 space-y-2 text-xs text-white/85">
+            <ul className="mt-4 space-y-2.5 text-xs text-white/90">
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#5EE88E]" />
-                <span>Skema D1 (`cloudflare/d1/schema.sql`) siap</span>
+                <CheckCircle2
+                  className={`h-4 w-4 ${hasD1 ? "text-[#5EE88E]" : "text-amber-300"}`}
+                />
+                <span>
+                  Database D1 (<code>payungjati-db</code>):{" "}
+                  <strong>{hasD1 ? "Terhubung Aktif" : "Mode Lokal (Fallback)"}</strong>
+                </span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#5EE88E]" />
-                <span>Seed 20 produk (`cloudflare/d1/seed.sql`) siap</span>
+                <CheckCircle2
+                  className={`h-4 w-4 ${hasR2 ? "text-[#5EE88E]" : "text-amber-300"}`}
+                />
+                <span>
+                  Storage R2 (<code>payungjati-media</code>):{" "}
+                  <strong>{hasR2 ? "Terhubung Aktif" : "Menunggu Bucket R2"}</strong>
+                </span>
               </li>
               <li className="flex items-center gap-2">
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#5EE88E]" />
-                <span>Migrasi foto R2 (`scripts/migrate-images-to-r2.mjs`) siap</span>
+                <CheckCircle2
+                  className={`h-4 w-4 ${!usingDefaultPassword ? "text-[#5EE88E]" : "text-amber-300"}`}
+                />
+                <span>
+                  Keamanan Login Admin:{" "}
+                  <strong>{!usingDefaultPassword ? "Password Custom Aktif" : "Password Default"}</strong>
+                </span>
               </li>
             </ul>
             <a
-              href={siteSettings.mapsUrl}
+              href={settings.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#E6B980] hover:text-white"

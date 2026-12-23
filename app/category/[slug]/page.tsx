@@ -2,20 +2,22 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, ArrowLeft } from "lucide-react";
-import { getCategoryBySlug, getProductsByCategory, categories } from "@/lib/dummy-data";
+import {
+  getLiveCategoryBySlug,
+  getLiveProducts,
+  getLiveCategories,
+} from "@/lib/repositories/store";
 import ProductCard from "@/components/product/ProductCard";
+
+export const dynamic = "force-dynamic";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export function generateStaticParams() {
-  return categories.map((c) => ({ slug: c.slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const cat = getCategoryBySlug(slug);
+  const cat = await getLiveCategoryBySlug(slug);
   if (!cat) return { title: "Kategori Tidak Ditemukan" };
   return {
     title: `${cat.name} — Mebel Outdoor Jati | PayungJati Jepara`,
@@ -25,14 +27,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;
-  const category = getCategoryBySlug(slug);
-  if (!category) notFound();
+  const [category, categories, catProducts] = await Promise.all([
+    getLiveCategoryBySlug(slug),
+    getLiveCategories(),
+    getLiveProducts({ includeInactive: false, categorySlugOrId: slug }),
+  ]);
 
-  const catProducts = getProductsByCategory(category.slug);
+  if (!category) notFound();
 
   return (
     <div className="min-h-screen bg-[#F9F6F0]">
-      {/* Category Header */}
       <div className="bg-[#163826] py-10 text-white lg:py-14">
         <div className="section-container">
           <nav
@@ -57,9 +61,7 @@ export default async function CategoryPage({ params }: Props) {
         </div>
       </div>
 
-      {/* Category Switcher + Product Grid */}
       <div className="section-container py-8 lg:py-12">
-        {/* Horizontal Switcher */}
         <div className="mb-8 flex gap-2 overflow-x-auto pb-2">
           <Link
             href="/products"

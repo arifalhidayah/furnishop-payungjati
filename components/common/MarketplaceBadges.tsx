@@ -1,8 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
 import { ExternalLink, ShieldCheck } from "lucide-react";
-import { MarketplaceAccount } from "@/types";
-import { getStoredSettings, defaultMarketplaces } from "@/lib/settings";
+import { defaultMarketplaces } from "@/lib/settings";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { MarketplaceIcon, MARKETPLACE_INFO } from "./MarketplaceIcons";
 
 interface MarketplaceBadgesProps {
@@ -14,25 +13,10 @@ export default function MarketplaceBadges({
   variant = "product",
   className = "",
 }: MarketplaceBadgesProps) {
-  const [marketplaces, setMarketplaces] = useState<MarketplaceAccount[]>(
-    defaultMarketplaces.filter((m) => m.isActive && m.url)
+  const { settings } = useSiteSettings();
+  const marketplaces = (settings.marketplaces || defaultMarketplaces).filter(
+    (m) => m.isActive && m.url
   );
-
-  useEffect(() => {
-    const updateMarketplaces = () => {
-      const settings = getStoredSettings();
-      setMarketplaces(
-        (settings.marketplaces || defaultMarketplaces).filter((m) => m.isActive && m.url)
-      );
-    };
-    updateMarketplaces();
-    window.addEventListener("payungjati_settings_updated", updateMarketplaces);
-    window.addEventListener("storage", updateMarketplaces);
-    return () => {
-      window.removeEventListener("payungjati_settings_updated", updateMarketplaces);
-      window.removeEventListener("storage", updateMarketplaces);
-    };
-  }, []);
 
   if (marketplaces.length === 0) return null;
 

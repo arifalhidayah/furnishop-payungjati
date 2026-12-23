@@ -1,8 +1,21 @@
 import { MetadataRoute } from "next";
-import { products, categories, blogPosts } from "@/lib/dummy-data";
+import {
+  getLiveProducts,
+  getLiveCategories,
+  getLiveBlogPosts,
+  getLiveSiteSettings,
+} from "@/lib/repositories/store";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://payungjati.com";
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [products, categories, blogPosts, settings] = await Promise.all([
+    getLiveProducts({ includeInactive: false }),
+    getLiveCategories(),
+    getLiveBlogPosts(),
+    getLiveSiteSettings(),
+  ]);
+  const baseUrl = (settings.siteUrl || "https://payungjati.com").replace(/\/+$/, "");
   const now = new Date().toISOString();
 
   const staticPages = [

@@ -1,8 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
 import { ExternalLink, Sparkles } from "lucide-react";
-import { SocialAccount } from "@/types";
-import { getStoredSettings, defaultSocials } from "@/lib/settings";
+import { defaultSocials } from "@/lib/settings";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { SocialIcon, SOCIAL_INFO } from "./MarketplaceIcons";
 
 interface SocialBadgesProps {
@@ -14,23 +13,8 @@ export default function SocialBadges({
   variant = "light",
   className = "",
 }: SocialBadgesProps) {
-  const [socials, setSocials] = useState<SocialAccount[]>(
-    defaultSocials.filter((s) => s.isActive && s.url)
-  );
-
-  useEffect(() => {
-    const updateSocials = () => {
-      const settings = getStoredSettings();
-      setSocials((settings.socials || defaultSocials).filter((s) => s.isActive && s.url));
-    };
-    updateSocials();
-    window.addEventListener("payungjati_settings_updated", updateSocials);
-    window.addEventListener("storage", updateSocials);
-    return () => {
-      window.removeEventListener("payungjati_settings_updated", updateSocials);
-      window.removeEventListener("storage", updateSocials);
-    };
-  }, []);
+  const { settings } = useSiteSettings();
+  const socials = (settings.socials || defaultSocials).filter((s) => s.isActive && s.url);
 
   if (socials.length === 0) return null;
 

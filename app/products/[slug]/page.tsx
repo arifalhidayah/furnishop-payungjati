@@ -2,22 +2,24 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ChevronRight, ShieldCheck, Umbrella, Truck, ArrowRight } from "lucide-react";
-import { products, getProductBySlug, getRelatedProducts, categories } from "@/lib/dummy-data";
+import {
+  getLiveProductBySlug,
+  getLiveRelatedProducts,
+  getLiveCategories,
+} from "@/lib/repositories/store";
 import { formatPrice, discountPercent } from "@/lib/utils";
 import ProductCard from "@/components/product/ProductCard";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductOrderBox from "@/components/product/ProductOrderBox";
 import MarketplaceBadges from "@/components/common/MarketplaceBadges";
 
-type Props = { params: Promise<{ slug: string }> };
+export const dynamic = "force-dynamic";
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
+type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getLiveProductBySlug(slug);
   if (!product) return { title: "Produk Tidak Ditemukan" };
   return {
     title: product.metaTitle || `${product.name} | PayungJati Jepara`,
@@ -32,11 +34,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductDetailPage({ params }: Props) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getLiveProductBySlug(slug);
   if (!product) notFound();
 
+  const [categories, related] = await Promise.all([
+    getLiveCategories(),
+    getLiveRelatedProducts(product, 4),
+  ]);
+
   const category = categories.find((c) => c.id === product.categoryId);
-  const related = getRelatedProducts(product.id, 4);
   const discount = product.discountPrice
     ? discountPercent(product.price, product.discountPrice)
     : null;
@@ -52,7 +58,6 @@ export default async function ProductDetailPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-[#F9F6F0]">
-      {/* Breadcrumb Bar */}
       <div className="border-b border-[#E5DDD0] bg-white">
         <div className="section-container py-3.5">
           <nav
@@ -80,37 +85,42 @@ export default async function ProductDetailPage({ params }: Props) {
         </div>
       </div>
 
-      {/* Main Product Section */}
       <div className="section-container py-8 lg:py-12">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* Left: Gallery + Specs */}
           <div className="space-y-8 lg:col-span-7">
-            <ProductGallery images={product.images} productName={product.name} />
+            <ProductGallery
+              images={product.images}
+              videos={product.videos || []}
+              productName={product.name}
+            />
 
-            {/* Description Card */}
             <div className="rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
               <h2 className="font-sans text-base font-bold text-[#163826]">Deskripsi Produk</h2>
-              <p className="mt-3 text-sm leading-relaxed text-[#404A42]">{product.description}</p>
+              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-[#404A42]">
+                {product.description}
+              </p>
 
-              {/* Spec Table */}
-              <h3 className="mt-6 mb-3 font-sans text-xs font-bold uppercase tracking-[0.14em] text-[#5C665E]">
-                Spesifikasi Teknis
-              </h3>
-              <dl className="divide-y divide-[#F0EAE0] text-sm">
-                {specRows.map((row) => (
-                  <div
-                    key={row.label}
-                    className="flex flex-col justify-between gap-1 py-2.5 sm:flex-row sm:items-center sm:gap-4"
-                  >
-                    <dt className="text-[#5C665E]">{row.label}</dt>
-                    <dd className="font-semibold text-[#163826] sm:text-right">{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
+              {specRows.length > 0 && (
+                <>
+                  <h3 className="mt-6 mb-3 font-sans text-xs font-bold uppercase tracking-[0.14em] text-[#5C665E]">
+                    Spesifikasi Teknis
+                  </h3>
+                  <dl className="divide-y divide-[#F0EAE0] text-sm">
+                    {specRows.map((row) => (
+                      <div
+                        key={row.label}
+                        className="flex flex-col justify-between gap-1 py-2.5 sm:flex-row sm:items-center sm:gap-4"
+                      >
+                        <dt className="text-[#5C665E]">{row.label}</dt>
+                        <dd className="font-semibold text-[#163826] sm:text-right">{row.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </>
+              )}
             </div>
           </div>
 
-          {/* Right: Sticky Purchase & Info Column */}
           <div className="space-y-5 lg:sticky lg:top-24 lg:col-span-5">
             <div>
               <Link
@@ -124,7 +134,6 @@ export default async function ProductDetailPage({ params }: Props) {
                 {product.name}
               </h1>
 
-              {/* Price */}
               <div className="mt-3 flex flex-wrap items-baseline gap-2.5">
                 <span className="text-3xl font-extrabold tracking-tight text-[#163826]">
                   {formatPrice(product.discountPrice ?? product.price)}
@@ -142,10 +151,8 @@ export default async function ProductDetailPage({ params }: Props) {
               </div>
             </div>
 
-            {/* Interactive WhatsApp Order Box */}
             <ProductOrderBox product={product} />
 
-            {/* Outdoor Guarantees */}
             <div className="grid grid-cols-1 gap-3 rounded-2xl border border-[#E5DDD0] bg-white p-4 text-xs">
               <div className="flex items-center gap-3">
                 <ShieldCheck className="h-4 w-4 shrink-0 text-[#163826]" />
@@ -167,12 +174,10 @@ export default async function ProductDetailPage({ params }: Props) {
               </div>
             </div>
 
-            {/* Marketplace Badges */}
             <MarketplaceBadges variant="product" />
           </div>
         </div>
 
-        {/* Related Products */}
         {related.length > 0 && (
           <section className="mt-16 border-t border-[#E5DDD0] pt-12">
             <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

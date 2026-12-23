@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, FormEvent } from "react";
+import { useState, FormEvent } from "react";
 import Link from "next/link";
 import {
   MapPin,
@@ -13,26 +13,18 @@ import {
   ExternalLink,
 } from "lucide-react";
 import toast from "react-hot-toast";
-import { siteSettings, getStoredSettings } from "@/lib/settings";
-import { SiteSettings } from "@/types";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { buildCustomWALink } from "@/lib/whatsapp";
 import MarketplaceBadges from "@/components/common/MarketplaceBadges";
 import SocialBadges from "@/components/common/SocialBadges";
 
 export default function ContactPage() {
-  const [settings, setSettings] = useState<SiteSettings>(siteSettings);
+  const { settings } = useSiteSettings();
   const [name, setName] = useState("");
   const [projectType, setProjectType] = useState("Kafe / Restoran");
   const [qty, setQty] = useState("1 - 4 Set");
   const [city, setCity] = useState("");
   const [notes, setNotes] = useState("");
-
-  useEffect(() => {
-    setSettings(getStoredSettings());
-    const onUpdate = () => setSettings(getStoredSettings());
-    window.addEventListener("payungjati_settings_updated", onUpdate);
-    return () => window.removeEventListener("payungjati_settings_updated", onUpdate);
-  }, []);
 
   const mapsUrl = settings.mapsUrl || "https://maps.app.goo.gl/PnYopdQhNznJbDs79";
   const mapsEmbedUrl =
@@ -68,7 +60,6 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-[#F9F6F0]">
-      {/* Page Header */}
       <div className="bg-[#163826] py-12 text-white lg:py-16">
         <div className="section-container">
           <nav
@@ -94,10 +85,8 @@ export default function ContactPage() {
         </div>
       </div>
 
-      {/* Main 2-Col Section */}
       <div className="section-container space-y-10 py-10 lg:py-14">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Left: Info + Direct WA + Maps CTA + Social/Marketplace */}
           <div className="space-y-6 lg:col-span-5">
             <div className="rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
               <h2 className="text-xl font-bold text-[#163826]">Informasi Workshop</h2>
@@ -157,7 +146,6 @@ export default function ContactPage() {
             <SocialBadges variant="contact" />
           </div>
 
-          {/* Right: Form + Embedded Google Maps */}
           <div className="space-y-6 lg:col-span-7">
             <div className="rounded-3xl border border-[#E5DDD0] bg-white p-6 shadow-xs sm:p-8">
               <span className="inline-flex items-center rounded-full bg-[#163826]/8 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-[#163826]">
@@ -257,7 +245,6 @@ export default function ContactPage() {
               </form>
             </div>
 
-            {/* Interactive Google Maps Card */}
             <div className="overflow-hidden rounded-3xl border border-[#E5DDD0] bg-white shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE9DE] px-6 py-4">
                 <div className="flex items-center gap-2.5">

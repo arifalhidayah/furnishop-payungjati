@@ -1,5 +1,4 @@
 "use client";
-import { useEffect, useState } from "react";
 import {
   MapPin,
   Navigation,
@@ -9,13 +8,8 @@ import {
   Sparkles,
   PhoneCall,
 } from "lucide-react";
-import {
-  siteSettings,
-  getStoredSettings,
-  defaultMarketplaces,
-  defaultSocials,
-} from "@/lib/settings";
-import { SiteSettings } from "@/types";
+import { defaultMarketplaces, defaultSocials } from "@/lib/settings";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { buildCustomWALink } from "@/lib/whatsapp";
 import {
   MarketplaceIcon,
@@ -24,18 +18,7 @@ import {
 } from "@/components/common/MarketplaceIcons";
 
 export default function ConnectAndLocationSection() {
-  const [settings, setSettings] = useState<SiteSettings>(siteSettings);
-
-  useEffect(() => {
-    setSettings(getStoredSettings());
-    const onUpdate = () => setSettings(getStoredSettings());
-    window.addEventListener("payungjati_settings_updated", onUpdate);
-    window.addEventListener("storage", onUpdate);
-    return () => {
-      window.removeEventListener("payungjati_settings_updated", onUpdate);
-      window.removeEventListener("storage", onUpdate);
-    };
-  }, []);
+  const { settings } = useSiteSettings();
 
   const activeMarketplaces = (settings.marketplaces || defaultMarketplaces).filter(
     (m) => m.isActive && m.url
@@ -62,7 +45,6 @@ export default function ConnectAndLocationSection() {
       className="border-t border-[#E5DDD0] bg-[#F4EFE6]/80 py-16 lg:py-24"
     >
       <div className="section-container">
-        {/* Section Heading */}
         <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#163826]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#163826]">
@@ -90,11 +72,8 @@ export default function ConnectAndLocationSection() {
           </a>
         </div>
 
-        {/* Balanced 2-Column Hub Grid */}
         <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-          {/* LEFT (7 cols): Workshop Location & Interactive Google Maps Card */}
           <div className="flex flex-col overflow-hidden rounded-3xl border border-[#E5DDD0] bg-white shadow-xs lg:col-span-7">
-            {/* Map Embed */}
             <div className="relative h-64 w-full bg-[#EFE9DE] sm:h-72 lg:h-80">
               <iframe
                 title="Lokasi Workshop PayungJati Jepara — Meja Kursi Jati Furni"
@@ -109,7 +88,6 @@ export default function ConnectAndLocationSection() {
               </div>
             </div>
 
-            {/* Address & Direct Maps CTA */}
             <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
               <div>
                 <div className="flex items-start gap-3.5">
@@ -161,9 +139,7 @@ export default function ConnectAndLocationSection() {
             </div>
           </div>
 
-          {/* RIGHT (5 cols): Stacked Official Marketplace + Social Media & Maps Hub */}
           <div className="flex flex-col gap-6 lg:col-span-5">
-            {/* Card 1: Official Marketplaces */}
             <div className="flex-1 rounded-3xl border border-[#E5DDD0] bg-white p-6 shadow-xs">
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFE9DE] text-[#A66E38]">
@@ -210,7 +186,6 @@ export default function ConnectAndLocationSection() {
               </div>
             </div>
 
-            {/* Card 2: Social Media + Google Maps Quick Link */}
             <div className="flex-1 rounded-3xl border border-[#E5DDD0] bg-white p-6 shadow-xs">
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#163826]/10 text-[#163826]">
@@ -253,7 +228,6 @@ export default function ConnectAndLocationSection() {
                   );
                 })}
 
-                {/* Dedicated Google Maps Location Link Tile inside Social & Location Hub */}
                 <a
                   href={mapsUrl}
                   target="_blank"

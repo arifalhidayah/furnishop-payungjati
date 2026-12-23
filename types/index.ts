@@ -1,3 +1,25 @@
+export interface ProductImage {
+  url: string;
+  alt: string;
+  isPrimary: boolean;
+}
+
+export interface ProductVideo {
+  url: string;
+  type: "upload" | "youtube";
+  title?: string;
+  poster?: string;
+}
+
+export interface ProductSpecs {
+  dimensions?: string;
+  material?: string;
+  color?: string;
+  weight?: string;
+  style?: string;
+  assembly?: string;
+}
+
 export interface Product {
   id: string;
   originalId?: number;
@@ -10,6 +32,7 @@ export interface Product {
   categoryId: string;
   categoryName: string;
   images: ProductImage[];
+  videos?: ProductVideo[];
   specs: ProductSpecs;
   tags: string[];
   isActive: boolean;
@@ -18,21 +41,6 @@ export interface Product {
   metaTitle?: string;
   metaDescription?: string;
   createdAt: string;
-}
-
-export interface ProductImage {
-  url: string;
-  alt: string;
-  isPrimary: boolean;
-}
-
-export interface ProductSpecs {
-  dimensions?: string;
-  material?: string;
-  color?: string;
-  weight?: string;
-  style?: string;
-  assembly?: string;
 }
 
 export interface Category {
@@ -108,6 +116,8 @@ export interface SiteSettings {
   email: string;
   phone: string;
   logoUrl: string;
+  heroBannerUrl?: string;
+  heroBannerAlt?: string;
   instagram: string;
   facebook: string;
   siteUrl?: string;

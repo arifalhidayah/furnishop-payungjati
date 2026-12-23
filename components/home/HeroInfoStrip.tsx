@@ -1,5 +1,4 @@
 "use client";
-import { useEffect, useState } from "react";
 import {
   ShieldCheck,
   Umbrella,
@@ -10,12 +9,8 @@ import {
   ExternalLink,
   Store,
 } from "lucide-react";
-import {
-  siteSettings,
-  getStoredSettings,
-  defaultMarketplaces,
-} from "@/lib/settings";
-import { SiteSettings } from "@/types";
+import { defaultMarketplaces } from "@/lib/settings";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { buildCustomWALink } from "@/lib/whatsapp";
 import { MarketplaceIcon } from "@/components/common/MarketplaceIcons";
 
@@ -49,19 +44,7 @@ const WA_ICON = (
 );
 
 export default function HeroInfoStrip() {
-  const [settings, setSettings] = useState<SiteSettings>(siteSettings);
-
-  useEffect(() => {
-    setSettings(getStoredSettings());
-    const onUpdate = () => setSettings(getStoredSettings());
-    window.addEventListener("payungjati_settings_updated", onUpdate);
-    window.addEventListener("storage", onUpdate);
-    return () => {
-      window.removeEventListener("payungjati_settings_updated", onUpdate);
-      window.removeEventListener("storage", onUpdate);
-    };
-  }, []);
-
+  const { settings } = useSiteSettings();
   const activeMarketplaces = (settings.marketplaces || defaultMarketplaces).filter(
     (m) => m.isActive && m.url
   );
@@ -76,7 +59,6 @@ export default function HeroInfoStrip() {
       aria-label="Keunggulan, Kontak & Official Marketplace PayungJati"
       className="border-b border-[#E5DDD0] bg-white"
     >
-      {/* Tier 1: 4 Core Outdoor Guarantees */}
       <div className="border-b border-[#EFE9DE]">
         <div className="section-container py-5 lg:py-6">
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-[#EFE9DE]">
@@ -85,7 +67,7 @@ export default function HeroInfoStrip() {
                 key={title}
                 className="flex items-center gap-3 lg:justify-center lg:px-5 first:lg:justify-start first:lg:pl-0 last:lg:justify-end last:lg:pr-0"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FAF7F2] border border-[#E5DDD0] text-[#A66E38]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E5DDD0] bg-[#FAF7F2] text-[#A66E38]">
                   <Icon className="h-[19px] w-[19px]" />
                 </div>
                 <div className="min-w-0">
@@ -100,13 +82,10 @@ export default function HeroInfoStrip() {
         </div>
       </div>
 
-      {/* Tier 2: Direct Contact Info + Workshop Location + Official Marketplaces */}
       <div className="bg-[#FAF7F2]/85">
         <div className="section-container py-5 lg:py-6">
           <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center lg:gap-8">
-            {/* Left: Contact & Workshop Quick Details */}
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 sm:gap-y-3">
-              {/* WhatsApp Hotline */}
               <a
                 href={waHref}
                 target="_blank"
@@ -126,7 +105,6 @@ export default function HeroInfoStrip() {
                 </div>
               </a>
 
-              {/* Workshop Location + Google Maps */}
               <a
                 href={mapsUrl}
                 target="_blank"
@@ -149,10 +127,8 @@ export default function HeroInfoStrip() {
               </a>
             </div>
 
-            {/* Divider on Desktop */}
             <div className="hidden h-9 w-px bg-[#E5DDD0] xl:block" />
 
-            {/* Right: Official Marketplaces */}
             {activeMarketplaces.length > 0 && (
               <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
                 <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#5C665E]">

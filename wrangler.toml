@@ -9,18 +9,15 @@ binding = "ASSETS"
 
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://payungjati.com"
+# Opsional: isi URL publik R2 (mis. https://pub-xxxx.r2.dev atau https://media.payungjati.com)
+# Jika dibiarkan kosong, media R2 tetap otomatis tampil via /api/media/...
+R2_PUBLIC_URL = ""
 
-# ==============================================================================
-# OPSIONAL (TAHAP AKTIVASI DATABASE D1 & STORAGE R2):
-# Hapus tanda '#' di bawah ini SETELAH Anda membuat D1 / R2 di Cloudflare.
-# Membiarkannya dikomentari membuat deploy pertama lewat GitHub langsung sukses.
-# ==============================================================================
+[[d1_databases]]
+binding = "DB"
+database_name = "payungjati-db"
+database_id = "49881190-45af-4915-85d3-9db160d22e66"
 
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "payungjati-db"
-# database_id = "GANTI_DENGAN_UUID_D1_ANDA"
-
-# [[r2_buckets]]
-# binding = "MEDIA_BUCKET"
-# bucket_name = "payungjati-media"
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "payungjati-media"

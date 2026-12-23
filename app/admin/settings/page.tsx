@@ -9,13 +9,14 @@ import {
   Globe,
   Sparkles,
   MapPin,
+  Loader2,
+  CheckCircle2,
 } from "lucide-react";
 import {
   siteSettings,
-  getStoredSettings,
-  saveStoredSettings,
   defaultMarketplaces,
   defaultSocials,
+  mergeSiteSettings,
 } from "@/lib/settings";
 import {
   SiteSettings,
@@ -30,14 +31,30 @@ import {
   SocialIcon,
   SOCIAL_INFO,
 } from "@/components/common/MarketplaceIcons";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import toast from "react-hot-toast";
 
 export default function AdminSettings() {
+  const { setSettings: setGlobalSettings } = useSiteSettings();
   const [settings, setSettings] = useState<SiteSettings>(siteSettings);
   const [activeTab, setActiveTab] = useState<"marketplace" | "social">("marketplace");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    setSettings(getStoredSettings());
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/settings", { cache: "no-store" });
+        if (res.ok) {
+          const data = (await res.json()) as Partial<SiteSettings>;
+          setSettings(mergeSiteSettings(data));
+        }
+      } catch {
+        toast.error("Gagal memuat pengaturan dari server.");
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
   const update = (key: keyof SiteSettings, value: string) =>
@@ -93,9 +110,28 @@ export default function AdminSettings() {
     });
   };
 
-  const save = () => {
-    saveStoredSettings(settings);
-    toast.success("Pengaturan toko, Google Maps, marketplace & sosmed berhasil disimpan!");
+  const save = async () => {
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
+      const data = (await res.json()) as SiteSettings & { error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || "Gagal menyimpan pengaturan ke database.");
+      }
+      const merged = mergeSiteSettings(data);
+      setSettings(merged);
+      setGlobalSettings(merged);
+      window.dispatchEvent(new Event("payungjati_settings_updated"));
+      toast.success("Pengaturan tersimpan di server & langsung aktif di semua perangkat!");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal menyimpan pengaturan.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const marketplacePlatforms: MarketplacePlatform[] = [
@@ -118,14 +154,29 @@ export default function AdminSettings() {
   const activeMarketplaceCount = currentMarketplaces.filter((m) => m.isActive && m.url).length;
   const activeSocialCount = currentSocials.filter((s) => s.isActive && s.url).length;
 
+  if (loading) {
+    return (
+      <div className="admin-page-container mx-auto max-w-4xl py-20 text-center text-sm text-[#5C665E]">
+        <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-[#A66E38]" />
+        Memuat pengaturan dari database Cloudflare D1...
+      </div>
+    );
+  }
+
   return (
     <div className="admin-page-container mx-auto max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#163826] sm:text-3xl">Pengaturan Website</h1>
-        <p className="mt-1 text-sm text-[#5C665E]">
-          Kelola identitas PayungJati, nomor WhatsApp, lokasi Google Maps, marketplace resmi, dan
-          media sosial.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-[#163826] sm:text-3xl">Pengaturan Website</h1>
+          <p className="mt-1 text-sm text-[#5C665E]">
+            Disimpan permanen di database server Cloudflare D1 — perubahan langsung berlaku di semua
+            HP, tablet, dan laptop pengunjung.
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1FAF53]/12 px-3 py-1 text-xs font-bold text-[#146C35]">
+          <CheckCircle2 className="h-3.5 w-3.5" />
+          <span>Sinkron Global (D1)</span>
+        </span>
       </div>
 
       {/* Multi-Channel Hub Card */}
@@ -140,13 +191,12 @@ export default function AdminSettings() {
                 Kanal Marketplace &amp; Media Sosial
               </h2>
               <p className="text-xs text-[#5C665E]">
-                Otomatis tampil di Beranda, halaman Produk, Kontak, dan Footer.
+                Otomatis tampil di bawah Hero Beranda, halaman Produk, Kontak, dan Footer.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Tabs */}
         <div className="mb-5 grid grid-cols-2 gap-2 rounded-xl bg-[#F4EFE6] p-1.5">
           <button
             type="button"
@@ -188,9 +238,7 @@ export default function AdminSettings() {
                 <div
                   key={platformId}
                   className={`rounded-xl border p-4 transition ${
-                    item.isActive
-                      ? "border-[#E5DDD0] bg-white"
-                      : "border-[#F0EAE0] bg-[#FAF7F2]"
+                    item.isActive ? "border-[#E5DDD0] bg-white" : "border-[#F0EAE0] bg-[#FAF7F2]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -262,9 +310,7 @@ export default function AdminSettings() {
                 <div
                   key={platformId}
                   className={`rounded-xl border p-4 transition ${
-                    item.isActive
-                      ? "border-[#E5DDD0] bg-white"
-                      : "border-[#F0EAE0] bg-[#FAF7F2]"
+                    item.isActive ? "border-[#E5DDD0] bg-white" : "border-[#F0EAE0] bg-[#FAF7F2]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -371,7 +417,10 @@ export default function AdminSettings() {
             {settings.waTemplate
               .replace("{name}", "Set Meja Magic Payung Kafe 2")
               .replace("{price}", "Rp 1.282.500")
-              .replace("{url}", `${settings.siteUrl || "https://payungjati.com"}/products/set-meja-magic-payung-kafe-2`)}
+              .replace(
+                "{url}",
+                `${settings.siteUrl || "https://payungjati.com"}/products/set-meja-magic-payung-kafe-2`
+              )}
           </pre>
         </div>
       </section>
@@ -488,9 +537,14 @@ export default function AdminSettings() {
       </section>
 
       <div className="flex justify-end">
-        <button type="button" onClick={save} className="btn-primary px-8 py-3.5 text-sm">
-          <Save className="h-4 w-4" />
-          <span>Simpan Semua Pengaturan</span>
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving}
+          className="btn-primary px-8 py-3.5 text-sm disabled:opacity-60"
+        >
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          <span>{saving ? "Menyimpan ke Server..." : "Simpan Semua Pengaturan"}</span>
         </button>
       </div>
     </div>

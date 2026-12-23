@@ -3,8 +3,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, Search } from "lucide-react";
-import { siteSettings, getStoredSettings } from "@/lib/settings";
-import { SiteSettings } from "@/types";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { buildCustomWALink } from "@/lib/whatsapp";
 
 const WA_ICON = (
@@ -24,19 +23,8 @@ const navLinks = [
 export default function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [settings, setSettings] = useState<SiteSettings>(siteSettings);
+  const { settings } = useSiteSettings();
   const pathname = usePathname();
-
-  useEffect(() => {
-    setSettings(getStoredSettings());
-    const handleUpdate = () => setSettings(getStoredSettings());
-    window.addEventListener("payungjati_settings_updated", handleUpdate);
-    window.addEventListener("storage", handleUpdate);
-    return () => {
-      window.removeEventListener("payungjati_settings_updated", handleUpdate);
-      window.removeEventListener("storage", handleUpdate);
-    };
-  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -75,20 +63,18 @@ export default function Header() {
         }`}
       >
         <div className="section-container flex h-[74px] items-center justify-between gap-4">
-          {/* Official Brand Logo */}
           <Link
             href="/"
             aria-label="PayungJati Jepara — Beranda"
             className="group flex shrink-0 items-center transition-opacity hover:opacity-90"
           >
             <img
-              src="/logo-payungjati.png"
-              alt="PayungJati Jepara"
+              src={settings.logoUrl || "/logo-payungjati.png"}
+              alt={settings.siteName}
               className="h-9 w-auto object-contain sm:h-11"
             />
           </Link>
 
-          {/* Desktop Navigation */}
           <nav
             aria-label="Navigasi Utama"
             className="hidden items-center gap-1 rounded-full border border-[#E5DDD0] bg-[#EFE9DE]/75 p-1 lg:flex"
@@ -114,7 +100,6 @@ export default function Header() {
             })}
           </nav>
 
-          {/* Right Actions */}
           <div className="flex items-center gap-2.5">
             <Link
               href="/search"
@@ -148,7 +133,6 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Mobile Drawer */}
       {isOpen && (
         <div
           className="fixed inset-0 top-[74px] z-30 bg-[#0F261A]/50 backdrop-blur-xs lg:hidden"
@@ -195,7 +179,6 @@ export default function Header() {
         </div>
       )}
 
-      {/* Spacer for fixed header */}
       <div className="h-[74px]" />
     </>
   );

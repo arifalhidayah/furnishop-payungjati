@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { Minus, Plus, PhoneCall, Check, Sparkles } from "lucide-react";
 import { Product } from "@/types";
 import { formatPrice } from "@/lib/utils";
-import { siteSettings, getStoredSettings } from "@/lib/settings";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { buildCustomWALink } from "@/lib/whatsapp";
 
 const FABRIC_OPTIONS = [
@@ -16,14 +16,13 @@ const FABRIC_OPTIONS = [
 ];
 
 export default function ProductOrderBox({ product }: { product: Product }) {
+  const { settings } = useSiteSettings();
   const [qty, setQty] = useState(1);
   const [fabric, setFabric] = useState("Hijau Daun");
   const [customLogo, setCustomLogo] = useState(false);
-  const [waNumber, setWaNumber] = useState(siteSettings.waNumber);
-  const [origin, setOrigin] = useState(siteSettings.siteUrl ?? "https://payungjati.com");
+  const [origin, setOrigin] = useState(settings.siteUrl ?? "https://payungjati.com");
 
   useEffect(() => {
-    setWaNumber(getStoredSettings().waNumber);
     setOrigin(window.location.origin);
   }, []);
 
@@ -49,7 +48,6 @@ export default function ProductOrderBox({ product }: { product: Product }) {
 
   return (
     <div className="rounded-2xl border border-[#E5DDD0] bg-white p-5 shadow-xs sm:p-6">
-      {/* Fabric Option */}
       <div className="mb-5">
         <div className="mb-2.5 flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-[0.1em] text-[#5C665E]">
@@ -82,7 +80,6 @@ export default function ProductOrderBox({ product }: { product: Product }) {
         </div>
       </div>
 
-      {/* Quantity & Subtotal */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#FAF7F2] p-3.5">
         <div>
           <span className="block text-[11px] font-bold uppercase tracking-wider text-[#5C665E]">
@@ -114,7 +111,6 @@ export default function ProductOrderBox({ product }: { product: Product }) {
         </div>
       </div>
 
-      {/* Sablon Logo Option */}
       <label className="mb-5 flex cursor-pointer items-start gap-3 rounded-xl border border-[#E5DDD0] p-3.5 transition hover:border-[#A66E38]">
         <input
           type="checkbox"
@@ -142,16 +138,14 @@ export default function ProductOrderBox({ product }: { product: Product }) {
         </div>
       </label>
 
-      {/* Subtotal Row */}
       <div className="mb-4 flex items-baseline justify-between border-t border-[#EFE9DE] pt-4">
         <span className="text-xs font-semibold text-[#5C665E]">Estimasi Subtotal ({qty} set)</span>
         <span className="text-xl font-extrabold text-[#163826]">{formatPrice(totalPrice)}</span>
       </div>
 
-      {/* Action Buttons */}
       <div className="flex flex-col gap-2.5">
         <a
-          href={buildCustomWALink(waNumber, orderMessage)}
+          href={buildCustomWALink(settings.waNumber, orderMessage)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#1FAF53] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#178A41]"
@@ -163,7 +157,7 @@ export default function ProductOrderBox({ product }: { product: Product }) {
         </a>
 
         <a
-          href={buildCustomWALink(waNumber, consultMessage)}
+          href={buildCustomWALink(settings.waNumber, consultMessage)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#163826]/20 bg-[#FAF7F2] px-4 py-3 text-xs font-bold text-[#163826] transition-colors hover:border-[#163826] hover:bg-white"

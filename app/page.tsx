@@ -8,13 +8,19 @@ import {
   Clock,
   LayoutGrid,
 } from "lucide-react";
-import { products, categories, blogPosts } from "@/lib/dummy-data";
-import { siteSettings } from "@/lib/settings";
+import {
+  getLiveProducts,
+  getLiveCategories,
+  getLiveBlogPosts,
+  getLiveSiteSettings,
+} from "@/lib/repositories/store";
 import { buildCustomWALink } from "@/lib/whatsapp";
 import HeroInfoStrip from "@/components/home/HeroInfoStrip";
 import HomeCatalogSection from "@/components/home/HomeCatalogSection";
 import ConnectAndLocationSection from "@/components/home/ConnectAndLocationSection";
 import CategoryIcon from "@/components/common/CategoryIcon";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "PayungJati Jepara — Produsen Meja Payung Kafe & Furniture Outdoor Jati",
@@ -45,43 +51,53 @@ const ORDER_STEPS = [
   },
 ];
 
-export default function HomePage() {
-  const activeProducts = products.filter((p) => p.isActive);
-  const publishedPosts = blogPosts.filter((b) => b.isPublished).slice(0, 3);
+export default async function HomePage() {
+  const [activeProducts, categories, allPosts, settings] = await Promise.all([
+    getLiveProducts({ includeInactive: false }),
+    getLiveCategories(),
+    getLiveBlogPosts(),
+    getLiveSiteSettings(),
+  ]);
+
+  const publishedPosts = allPosts.slice(0, 3);
+  const heroImageUrl = settings.heroBannerUrl || "/images/hero-alfresco.jpg";
+  const heroImageAlt =
+    settings.heroBannerAlt ||
+    "Teras kafe outdoor dengan set meja payung kayu jati PayungJati Jepara";
+
   const waProject = buildCustomWALink(
-    siteSettings.waNumber,
+    settings.waNumber,
     "Halo Admin PayungJati Jepara, saya ingin meminta penawaran harga khusus proyek pengadaan furniture outdoor."
   );
 
   return (
     <div className="bg-[#F9F6F0]">
-      {/* Accessible semantic H1 for SEO while keeping Hero visual 100% pure and text-free */}
       <h1 className="sr-only">
         PayungJati Jepara — Produsen Meja Payung Kafe, Meja Payung Taman &amp; Furniture Outdoor
         Kayu Jati Solid
       </h1>
 
-      {/* 1. PURE CLEAN HERO BANNER (100% Text-Free Visual Showcase) */}
+      {/* 1. PURE CLEAN HERO BANNER (Dynamic from D1/R2 — Editable in /admin/banners) */}
       <section aria-label="Banner Utama PayungJati Jepara" className="w-full bg-[#EFE9DE]">
         <div className="relative aspect-[16/10] max-h-[600px] w-full overflow-hidden sm:aspect-[16/9] lg:aspect-[21/9]">
           <img
-            src="/images/hero-alfresco.jpg"
-            alt="Teras kafe outdoor dengan set meja payung kayu jati PayungJati Jepara"
+            src={heroImageUrl}
+            alt={heroImageAlt}
             className="h-full w-full object-cover object-center"
           />
         </div>
       </section>
 
-      {/* 2. TRUST GUARANTEES, DIRECT CONTACT & OFFICIAL MARKETPLACES (Directly Below Hero) */}
+      {/* 2. TRUST GUARANTEES, DIRECT CONTACT & OFFICIAL MARKETPLACES */}
       <HeroInfoStrip />
 
-      {/* 3. KATEGORI PRODUK OUTDOOR (Clean Architectural Icon Grid — Symmetrical 4x2) */}
+      {/* 3. KATEGORI PRODUK OUTDOOR */}
       <section className="border-b border-[#E5DDD0] bg-[#F4EFE6]/70 py-14 lg:py-18">
         <div className="section-container">
           <div className="mb-8 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <span className="inline-flex items-center rounded-full bg-[#163826]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#163826]">
-                7 Kategori Outdoor
+                {categories.length} Kategori Outdoor
               </span>
               <h2 className="mt-2.5 text-2xl font-bold text-[#163826] sm:text-3xl">
                 Pilih Furnitur Sesuai Kebutuhan Ruang Terbuka Anda
@@ -124,7 +140,6 @@ export default function HomePage() {
               </Link>
             ))}
 
-            {/* 8th Balancing Action Card */}
             <Link
               href="/products"
               className="group flex flex-col justify-between rounded-2xl border border-[#163826] bg-[#163826] p-4 text-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-[#1E4A33] hover:shadow-lg sm:p-5"
@@ -156,7 +171,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. KATALOG PRODUK PILIHAN (8 Produk Default + Filter Kategori + Tombol Lihat Semua 20) */}
+      {/* 4. KATALOG PRODUK PILIHAN */}
       <HomeCatalogSection products={activeProducts} categories={categories} />
 
       {/* 5. 4 LANGKAH PEMESANAN & PENGIRIMAN KARGO */}

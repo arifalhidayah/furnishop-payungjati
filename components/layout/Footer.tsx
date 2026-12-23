@@ -1,29 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MapPin, Phone, Mail, Clock, ExternalLink } from "lucide-react";
-import { siteSettings, getStoredSettings } from "@/lib/settings";
-import { SiteSettings } from "@/types";
-import { categories } from "@/lib/dummy-data";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
 import { buildCustomWALink } from "@/lib/whatsapp";
 import MarketplaceBadges from "@/components/common/MarketplaceBadges";
 import SocialBadges from "@/components/common/SocialBadges";
 
 export default function Footer() {
   const pathname = usePathname();
-  const [settings, setSettings] = useState<SiteSettings>(siteSettings);
-
-  useEffect(() => {
-    setSettings(getStoredSettings());
-    const handleUpdate = () => setSettings(getStoredSettings());
-    window.addEventListener("payungjati_settings_updated", handleUpdate);
-    window.addEventListener("storage", handleUpdate);
-    return () => {
-      window.removeEventListener("payungjati_settings_updated", handleUpdate);
-      window.removeEventListener("storage", handleUpdate);
-    };
-  }, []);
+  const { settings, categories } = useSiteSettings();
 
   if (pathname.startsWith("/admin")) return null;
 
@@ -36,7 +22,6 @@ export default function Footer() {
     <footer className="border-t border-white/10 bg-[#10291B] text-[#E6ECE8]">
       <div className="section-container py-14 lg:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          {/* Col 1: Brand & Socials */}
           <div className="space-y-5 lg:col-span-4">
             <Link
               href="/"
@@ -44,8 +29,8 @@ export default function Footer() {
               className="inline-flex items-center rounded-2xl bg-[#FAF7F2] px-4 py-2.5 shadow-sm transition-opacity hover:opacity-95"
             >
               <img
-                src="/logo-payungjati.png"
-                alt="PayungJati Jepara"
+                src={settings.logoUrl || "/logo-payungjati.png"}
+                alt={settings.siteName}
                 className="h-9 w-auto object-contain"
               />
             </Link>
@@ -66,7 +51,6 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Col 2: Kategori Produk */}
           <div className="lg:col-span-3">
             <h4 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.16em] text-[#E6B980]">
               Kategori Produk
@@ -85,7 +69,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 3: Navigasi */}
           <div className="lg:col-span-2">
             <h4 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.16em] text-[#E6B980]">
               Navigasi
@@ -111,7 +94,6 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 4: Workshop & Kontak */}
           <div className="lg:col-span-3">
             <h4 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.16em] text-[#E6B980]">
               Workshop Jepara
@@ -157,12 +139,13 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom Bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs text-white/55 sm:flex-row">
           <p>© {new Date().getFullYear()} {settings.siteName}. Seluruh hak cipta dilindungi.</p>
           <div className="flex items-center gap-4">
             <p>Sentral Kerajinan Meja Payung &amp; Mebel Outdoor Kayu Jati Jepara.</p>
-            <Link href="/admin" className="text-white/40 transition-colors hover:text-white/80">Admin</Link>
+            <Link href="/admin" className="text-white/40 transition-colors hover:text-white/80">
+              Admin
+            </Link>
           </div>
         </div>
       </div>
