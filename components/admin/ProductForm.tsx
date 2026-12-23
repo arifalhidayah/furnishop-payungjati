@@ -630,7 +630,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
               )}
             </button>
 
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <div className="relative flex-1">
                 <Link2 className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5C665E]" />
                 <input
@@ -644,7 +644,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
               <button
                 type="button"
                 onClick={handleAddImageUrl}
-                className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#E5DDD0] bg-[#FAF7F2] px-3.5 text-xs font-bold text-[#163826] hover:border-[#163826]"
+                className="inline-flex shrink-0 items-center justify-center gap-1 rounded-xl border border-[#E5DDD0] bg-[#FAF7F2] px-4 py-2.5 text-xs font-bold text-[#163826] transition hover:border-[#163826] sm:py-0"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Tambah Link</span>
@@ -663,54 +663,59 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
                     <div className="relative aspect-[4/3] bg-[#EFE9DE]">
                       <img src={img.url} alt={img.alt} className="h-full w-full object-cover" />
                       {img.isPrimary && (
-                        <span className="absolute top-2 left-2 rounded-full bg-[#A66E38] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
-                          Foto Utama
+                        <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-[#A66E38] px-2 py-0.5 text-[10px] font-bold text-white shadow-xs">
+                          Utama
                         </span>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => removeImage(i)}
+                        aria-label={`Hapus foto ${i + 1}`}
+                        title="Hapus Foto"
+                        className="absolute top-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-red-600 shadow-sm ring-1 ring-black/10 backdrop-blur-xs transition hover:bg-red-600 hover:text-white active:scale-95"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
-                    <div className="flex items-center justify-between gap-1 p-2">
+                    <div className="flex items-center justify-between gap-1.5 p-2">
                       <button
                         type="button"
                         onClick={() => setPrimaryImage(i)}
                         title="Jadikan Foto Utama"
-                        className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold ${
+                        className={`inline-flex min-w-0 items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold transition ${
                           img.isPrimary
                             ? "bg-[#A66E38]/15 text-[#875628]"
                             : "bg-white text-[#5C665E] hover:text-[#163826]"
                         }`}
                       >
-                        <Star className={`h-3 w-3 ${img.isPrimary ? "fill-[#A66E38]" : ""}`} />
-                        <span>Utama</span>
+                        <Star className={`h-3 w-3 shrink-0 ${img.isPrimary ? "fill-[#A66E38]" : ""}`} />
+                        <span className="truncate">{img.isPrimary ? "Utama" : "Set Utama"}</span>
                       </button>
 
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => moveImage(i, -1)}
-                          disabled={i === 0}
-                          className="flex h-6 w-6 items-center justify-center rounded-md bg-white text-[#163826] disabled:opacity-35"
-                          title="Geser Kiri"
-                        >
-                          <ArrowUp className="h-3 w-3 -rotate-90" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => moveImage(i, 1)}
-                          disabled={i === images.length - 1}
-                          className="flex h-6 w-6 items-center justify-center rounded-md bg-white text-[#163826] disabled:opacity-35"
-                          title="Geser Kanan"
-                        >
-                          <ArrowDown className="h-3 w-3 -rotate-90" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => removeImage(i)}
-                          title="Hapus Foto"
-                          className="flex h-6 w-6 items-center justify-center rounded-md bg-red-50 text-red-600 hover:bg-red-600 hover:text-white"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      </div>
+                      {images.length > 1 && (
+                        <div className="flex shrink-0 items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => moveImage(i, -1)}
+                            disabled={i === 0}
+                            aria-label="Geser foto ke kiri"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5DDD0] bg-white text-[#163826] transition hover:border-[#163826] disabled:opacity-35"
+                            title="Geser Kiri"
+                          >
+                            <ArrowUp className="h-3 w-3 -rotate-90" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveImage(i, 1)}
+                            disabled={i === images.length - 1}
+                            aria-label="Geser foto ke kanan"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#E5DDD0] bg-white text-[#163826] transition hover:border-[#163826] disabled:opacity-35"
+                            title="Geser Kanan"
+                          >
+                            <ArrowDown className="h-3 w-3 -rotate-90" />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
