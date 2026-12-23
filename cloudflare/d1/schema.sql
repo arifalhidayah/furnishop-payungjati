@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS products (
   images_json TEXT NOT NULL DEFAULT '[]',
   videos_json TEXT NOT NULL DEFAULT '[]',
   specs_json TEXT NOT NULL DEFAULT '{}',
+  order_options_json TEXT NOT NULL DEFAULT '{}',
   tags_json TEXT NOT NULL DEFAULT '[]',
   is_active INTEGER NOT NULL DEFAULT 1,
   is_featured INTEGER NOT NULL DEFAULT 0,

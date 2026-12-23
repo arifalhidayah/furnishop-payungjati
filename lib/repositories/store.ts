@@ -1,4 +1,4 @@
-import { Product, Category, BlogPost, Banner, SiteSettings, ProductImage, ProductVideo, ProductSpecs } from "@/types";
+import { Product, Category, BlogPost, Banner, SiteSettings, ProductImage, ProductVideo, ProductSpecs, ProductOrderOverrides } from "@/types";
 import {
   products as staticProducts,
   categories as staticCategories,
@@ -61,6 +61,7 @@ async function ensureDatabaseReady(db: D1DatabaseLike): Promise<void> {
       images_json TEXT NOT NULL DEFAULT '[]',
       videos_json TEXT NOT NULL DEFAULT '[]',
       specs_json TEXT NOT NULL DEFAULT '{}',
+      order_options_json TEXT NOT NULL DEFAULT '{}',
       tags_json TEXT NOT NULL DEFAULT '[]',
       is_active INTEGER NOT NULL DEFAULT 1,
       is_featured INTEGER NOT NULL DEFAULT 0,
@@ -118,11 +119,16 @@ async function ensureDatabaseReady(db: D1DatabaseLike): Promise<void> {
     await db.prepare(sql).run();
   }
 
-  // Ensure videos_json column exists if table was created from an earlier schema
-  try {
-    await db.prepare("ALTER TABLE products ADD COLUMN videos_json TEXT NOT NULL DEFAULT '[]'").run();
-  } catch {
-    // Column already exists
+  // Ensure newer JSON columns exist on existing D1 tables
+  for (const colSql of [
+    "ALTER TABLE products ADD COLUMN videos_json TEXT NOT NULL DEFAULT '[]'",
+    "ALTER TABLE products ADD COLUMN order_options_json TEXT NOT NULL DEFAULT '{}'",
+  ]) {
+    try {
+      await db.prepare(colSql).run();
+    } catch {
+      // Column already exists
+    }
   }
 
   // Auto-seed initial catalog on brand-new empty D1 database
@@ -215,6 +221,7 @@ function mapProductRow(row: Record<string, unknown>): Product {
     images: parseJsonSafe<ProductImage[]>(row.images_json, []),
     videos: parseJsonSafe<ProductVideo[]>(row.videos_json, []),
     specs: parseJsonSafe<ProductSpecs>(row.specs_json, {}),
+    orderOptions: parseJsonSafe<ProductOrderOverrides>(row.order_options_json, { useGlobalDefaults: true }),
     tags: parseJsonSafe<string[]>(row.tags_json, []),
     isActive: Boolean(row.is_active),
     isFeatured: Boolean(row.is_featured),
@@ -423,6 +430,7 @@ export interface ProductUpsertInput {
   images: ProductImage[];
   videos?: ProductVideo[];
   specs: ProductSpecs;
+  orderOptions?: ProductOrderOverrides;
   tags?: string[];
   isActive?: boolean;
   isFeatured?: boolean;
@@ -487,9 +495,9 @@ export async function createLiveProduct(input: ProductUpsertInput): Promise<Prod
   await env.DB.prepare(
     `INSERT INTO products
       (id, name, slug, description, short_description, price, discount_price,
-       category_id, category_name, images_json, videos_json, specs_json, tags_json,
+       category_id, category_name, images_json, videos_json, specs_json, order_options_json, tags_json,
        is_active, is_featured, views, meta_title, meta_description, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)`
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?)`
   )
     .bind(
       id,
@@ -506,6 +514,7 @@ export async function createLiveProduct(input: ProductUpsertInput): Promise<Prod
       JSON.stringify(normalizedImages),
       JSON.stringify(normalizedVideos),
       JSON.stringify(input.specs || {}),
+      JSON.stringify(input.orderOptions || { useGlobalDefaults: true }),
       JSON.stringify((input.tags || []).map((t) => t.trim()).filter(Boolean)),
       input.isActive !== false ? 1 : 0,
       input.isFeatured ? 1 : 0,
@@ -595,6 +604,7 @@ export async function updateLiveProduct(
        images_json = ?,
        videos_json = ?,
        specs_json = ?,
+       order_options_json = ?,
        tags_json = ?,
        is_active = ?,
        is_featured = ?,
@@ -615,6 +625,7 @@ export async function updateLiveProduct(
       JSON.stringify(nextImages),
       JSON.stringify(nextVideos),
       JSON.stringify(input.specs !== undefined ? input.specs : existing.specs),
+      JSON.stringify(input.orderOptions !== undefined ? input.orderOptions : (existing.orderOptions || { useGlobalDefaults: true })),
       JSON.stringify(
         input.tags !== undefined
           ? input.tags.map((t) => t.trim()).filter(Boolean)

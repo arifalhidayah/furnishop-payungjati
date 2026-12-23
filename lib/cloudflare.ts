@@ -51,6 +51,7 @@ export interface AppCloudflareEnv {
   MEDIA_BUCKET?: R2BucketLike;
   R2_PUBLIC_URL?: string;
   NEXT_PUBLIC_SITE_URL?: string;
+  ADMIN_USERNAME?: string;
   ADMIN_PASSWORD?: string;
   SESSION_SECRET?: string;
 }

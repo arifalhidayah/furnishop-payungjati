@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getAppCloudflareEnv } from "@/lib/cloudflare";
 import {
+  resolveAdminUsername,
   resolveAdminPassword,
   resolveSessionSecret,
   verifyPasswordConstantTime,
@@ -20,27 +21,24 @@ export async function POST(request: Request) {
     const ip = getClientIp(request);
     const isProductionRuntime = Boolean(env.DB) || process.env.NODE_ENV === "production";
 
-    // 1. Fail-closed check: refuse login if ADMIN_PASSWORD secret is missing in production
-    const { password: expected, isConfigured } = resolveAdminPassword(env.ADMIN_PASSWORD, {
+    const { username: expectedUser } = resolveAdminUsername(env.ADMIN_USERNAME);
+    const { password: expectedPass, isConfigured } = resolveAdminPassword(env.ADMIN_PASSWORD, {
       isProductionRuntime,
     });
-    const { secret, isDedicatedSecret } = resolveSessionSecret(
-      env.SESSION_SECRET,
-      env.ADMIN_PASSWORD,
-      { isProductionRuntime }
-    );
+    const { secret } = resolveSessionSecret(env.SESSION_SECRET, env.ADMIN_PASSWORD, {
+      isProductionRuntime,
+    });
 
-    if (!isConfigured || !expected || !secret) {
+    if (!isConfigured || !expectedPass || !secret) {
       return NextResponse.json(
         {
           error:
-            "Login dinonaktifkan demi keamanan: Secret ADMIN_PASSWORD belum diatur di Cloudflare Workers → Settings → Variables and Secrets.",
+            "Akses login belum diaktifkan oleh administrator. Silakan hubungi pengelola website.",
         },
         { status: 503 }
       );
     }
 
-    // 2. Brute-force protection (max 5 failed attempts / 15 min per IP in D1)
     const rateCheck = await checkLoginRateLimit(env.DB, ip);
     if (!rateCheck.allowed) {
       const waitMins = Math.max(1, Math.ceil(rateCheck.retryAfterSeconds / 60));
@@ -55,22 +53,26 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = (await request.json()) as { password?: string };
-    const submitted = (body.password || "").trim();
+    const body = (await request.json()) as { username?: string; password?: string };
+    const submittedUser = (body.username || "").trim().toLowerCase();
+    const submittedPass = (body.password || "").trim();
 
-    // 3. Constant-time password comparison (SHA-256)
-    const valid = submitted.length > 0 && (await verifyPasswordConstantTime(submitted, expected));
+    const [userMatch, passMatch] = await Promise.all([
+      verifyPasswordConstantTime(submittedUser, expectedUser.toLowerCase()),
+      verifyPasswordConstantTime(submittedPass, expectedPass),
+    ]);
+
+    const valid = submittedUser.length > 0 && submittedPass.length > 0 && userMatch && passMatch;
 
     if (!valid) {
       const outcome = await recordFailedLogin(env.DB, ip);
-      // Small uniform delay to slow down automated guessing
       await new Promise((r) => setTimeout(r, 350));
 
       if (outcome.locked) {
         return NextResponse.json(
           {
             error:
-              "Password salah 5 kali berturut-turut. Akses login dikunci sementara selama 15 menit.",
+              "Username atau password salah 5 kali berturut-turut. Coba lagi dalam 15 menit.",
           },
           {
             status: 429,
@@ -81,26 +83,22 @@ export async function POST(request: Request) {
 
       return NextResponse.json(
         {
-          error: `Password admin salah. Sisa percobaan: ${outcome.remainingAttempts} kali.`,
+          error: `Username atau password salah. Sisa percobaan: ${outcome.remainingAttempts} kali.`,
         },
         { status: 401 }
       );
     }
 
-    // 4. Success — clear failed counter & issue HttpOnly signed cookie
     await clearFailedLogins(env.DB, ip);
     const token = await createSessionToken(secret);
     const isHttps = request.url.startsWith("https://");
 
-    const res = NextResponse.json({
-      ok: true,
-      hasDedicatedSessionSecret: isDedicatedSecret,
-    });
+    const res = NextResponse.json({ ok: true });
     res.headers.set("Set-Cookie", buildSessionCookieHeader(token, isHttps));
     res.headers.set("Cache-Control", "no-store");
     return res;
   } catch (e) {
     console.error("[Auth Login] Error:", e);
-    return NextResponse.json({ error: "Terjadi kesalahan saat login." }, { status: 500 });
+    return NextResponse.json({ error: "Terjadi kesalahan saat masuk. Coba lagi." }, { status: 500 });
   }
 }

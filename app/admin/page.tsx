@@ -9,9 +9,8 @@ import {
   Settings,
   ExternalLink,
   Image as ImageIcon,
-  Cloud,
+  BookOpen,
   CheckCircle2,
-  AlertTriangle,
   MapPin,
 } from "lucide-react";
 import {
@@ -20,31 +19,17 @@ import {
   getLiveBlogPosts,
   getLiveSiteSettings,
 } from "@/lib/repositories/store";
-import { getAppCloudflareEnv } from "@/lib/cloudflare";
-import { resolveAdminPassword, resolveSessionSecret } from "@/lib/auth";
 import { formatPrice } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
-  const [products, categories, blogPosts, settings, env] = await Promise.all([
+  const [products, categories, blogPosts, settings] = await Promise.all([
     getLiveProducts({ includeInactive: true }),
     getLiveCategories(),
     getLiveBlogPosts(),
     getLiveSiteSettings(),
-    getAppCloudflareEnv(),
   ]);
-
-  const hasD1 = Boolean(env.DB);
-  const hasR2 = Boolean(env.MEDIA_BUCKET);
-  const isProductionRuntime = hasD1 || process.env.NODE_ENV === "production";
-  const { isConfigured, isDefault } = resolveAdminPassword(env.ADMIN_PASSWORD, {
-    isProductionRuntime,
-  });
-  const { isDedicatedSecret } = resolveSessionSecret(env.SESSION_SECRET, env.ADMIN_PASSWORD, {
-    isProductionRuntime,
-  });
-  const hasStrongAuth = isConfigured && !isDefault && isDedicatedSecret;
 
   const activeProducts = products.filter((p) => p.isActive).length;
   const featuredProducts = products.filter((p) => p.isFeatured).length;
@@ -97,8 +82,8 @@ export default async function AdminDashboard() {
             Dashboard PayungJati Jepara
           </h1>
           <p className="mt-1 text-sm text-[#5C665E]">
-            Kelola katalog produk, foto &amp; video, gambar Hero Banner, lokasi Maps, dan kanal
-            resmi yang sinkron di semua perangkat.
+            Kelola katalog produk, foto &amp; video, gambar banner utama, nomor WhatsApp, dan link
+            marketplace resmi Anda dari satu tempat.
           </p>
         </div>
 
@@ -117,20 +102,6 @@ export default async function AdminDashboard() {
           </Link>
         </div>
       </div>
-
-      {!hasStrongAuth && (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-xs text-amber-950">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-          <div>
-            <strong className="font-bold">Rekomendasi Keamanan:</strong> Pastikan Anda menambahkan
-            Secret{" "}
-            <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">ADMIN_PASSWORD</code>{" "}
-            dan{" "}
-            <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">SESSION_SECRET</code>{" "}
-            di <strong>Cloudflare Dashboard → Workers → Settings → Variables and Secrets</strong>.
-          </div>
-        </div>
-      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -207,9 +178,13 @@ export default async function AdminDashboard() {
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
               {[
                 { label: "Tambah Produk + Foto/Video", href: "/admin/products/new", icon: Plus },
-                { label: "Ganti Gambar Hero Banner", href: "/admin/banners", icon: ImageIcon },
-                { label: "Edit Sosmed, Maps & Marketplace", href: "/admin/settings", icon: Settings },
-                { label: "Kelola 7 Kategori Outdoor", href: "/admin/categories", icon: Tag },
+                { label: "Ganti Gambar Banner Utama", href: "/admin/banners", icon: ImageIcon },
+                {
+                  label: "Atur WA, Sosmed, Maps & Opsi Order",
+                  href: "/admin/settings",
+                  icon: Settings,
+                },
+                { label: "Lihat Daftar Kategori", href: "/admin/categories", icon: Tag },
               ].map(({ label, href, icon: Icon }) => (
                 <Link
                   key={href}
@@ -225,39 +200,34 @@ export default async function AdminDashboard() {
             </div>
           </div>
 
+          {/* Client-Friendly Quick Operations Guide (Zero Technical Stack Jargon) */}
           <div className="rounded-2xl bg-[#163826] p-6 text-white shadow-sm">
             <div className="flex items-center gap-2.5">
-              <Cloud className="h-5 w-5 text-[#E6B980]" />
+              <BookOpen className="h-5 w-5 text-[#E6B980]" />
               <h2 className="font-sans text-sm font-bold text-white">
-                Status Koneksi Full Cloudflare
+                Panduan Singkat Kelola Toko
               </h2>
             </div>
-            <ul className="mt-4 space-y-2.5 text-xs text-white/90">
-              <li className="flex items-center gap-2">
-                <CheckCircle2
-                  className={`h-4 w-4 ${hasD1 ? "text-[#5EE88E]" : "text-amber-300"}`}
-                />
+            <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-white/85">
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5EE88E]" />
                 <span>
-                  Database D1 (<code>payungjati-db</code>):{" "}
-                  <strong>{hasD1 ? "Terhubung Aktif" : "Mode Lokal (Fallback)"}</strong>
+                  <strong>Produk &amp; Media:</strong> Buka menu <em>Produk</em> untuk menambah,
+                  mengedit harga, spesifikasi, foto, video, atau opsi warna &amp; sablon tiap barang.
                 </span>
               </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2
-                  className={`h-4 w-4 ${hasR2 ? "text-[#5EE88E]" : "text-amber-300"}`}
-                />
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5EE88E]" />
                 <span>
-                  Storage R2 (<code>payungjati-media</code>):{" "}
-                  <strong>{hasR2 ? "Terhubung Aktif" : "Menunggu Bucket R2"}</strong>
+                  <strong>Banner Beranda:</strong> Buka <em>Hero &amp; Banner</em> untuk mengganti
+                  foto utama toko kapan saja langsung dari HP/laptop.
                 </span>
               </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2
-                  className={`h-4 w-4 ${hasStrongAuth ? "text-[#5EE88E]" : "text-amber-300"}`}
-                />
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5EE88E]" />
                 <span>
-                  Keamanan Login + Anti Brute-Force:{" "}
-                  <strong>{hasStrongAuth ? "Aktif Penuh (Secrets)" : "Perlu Set Secrets"}</strong>
+                  <strong>Kontak &amp; Toko Resmi:</strong> Ubah nomor WA, link Shopee/Tokopedia,
+                  media sosial, dan pilihan warna default di menu <em>Pengaturan</em>.
                 </span>
               </li>
             </ul>

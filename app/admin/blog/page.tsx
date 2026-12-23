@@ -30,7 +30,7 @@ export default function AdminBlog() {
         <button
           type="button"
           onClick={() =>
-            toast("Editor artikel penuh akan tersimpan otomatis saat Cloudflare D1 aktif")
+            toast("Fitur penulisan artikel baru segera hadir.")
           }
           className="btn-accent self-start text-xs sm:self-auto"
         >

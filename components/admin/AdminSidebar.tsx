@@ -13,7 +13,6 @@ import {
   ExternalLink,
   Menu,
   X,
-  Cloud,
   LogOut,
 } from "lucide-react";
 import toast from "react-hot-toast";
@@ -74,19 +73,11 @@ export default function AdminSidebar() {
 
   const renderFooter = () => (
     <div className="space-y-2 border-t border-white/10 p-3.5">
-      <div className="flex items-center gap-2.5 rounded-xl bg-white/8 px-3 py-2.5 text-[11px] text-white/80">
-        <Cloud className="h-4 w-4 shrink-0 text-[#5EE88E]" />
-        <div className="min-w-0">
-          <div className="font-bold text-white">Cloudflare D1 + R2</div>
-          <div className="truncate text-[10px] text-white/65">Sinkron Semua Perangkat</div>
-        </div>
-      </div>
-
       <Link
         href="/"
         target="_blank"
         onClick={() => setMobileOpen(false)}
-        className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3 py-2.5 text-xs font-bold text-white/85 transition hover:bg-white/10 hover:text-white"
+        className="flex items-center justify-center gap-2 rounded-xl border border-white/15 px-3 py-2.5 text-xs font-bold text-white/90 transition hover:bg-white/10 hover:text-white"
       >
         <ExternalLink className="h-3.5 w-3.5" />
         <span>Buka Website Toko</span>
@@ -117,7 +108,7 @@ export default function AdminSidebar() {
               />
             </div>
             <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#E6B980]">
-              Admin Studio
+              Panel Pengelola Toko
             </div>
           </Link>
         </div>

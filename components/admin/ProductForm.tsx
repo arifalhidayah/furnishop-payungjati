@@ -16,9 +16,13 @@ import {
   ArrowUp,
   ArrowDown,
   Link2,
+  SlidersHorizontal,
 } from "lucide-react";
-import { Product, Category, ProductImage, ProductVideo } from "@/types";
+import { Product, Category, ProductImage, ProductVideo, ProductOrderOptions } from "@/types";
 import { uploadMediaToR2, deleteMediaFromR2 } from "@/lib/client-image";
+import { mergeOrderOptions } from "@/lib/settings";
+import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
+import OrderOptionsEditor from "@/components/admin/OrderOptionsEditor";
 import { discountPercent, formatPrice } from "@/lib/utils";
 import toast from "react-hot-toast";
 
@@ -41,6 +45,7 @@ function generateSlug(text: string): string {
 
 export default function ProductForm({ mode, categories, initialProduct }: ProductFormProps) {
   const router = useRouter();
+  const { settings } = useSiteSettings();
   const imageInputRef = useRef<HTMLInputElement>(null);
   const videoInputRef = useRef<HTMLInputElement>(null);
 
@@ -74,6 +79,14 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
   );
   const [tagsText, setTagsText] = useState(
     initialProduct?.tags?.join(", ") ?? "furniture outdoor, kayu jati, jepara, tahan cuaca"
+  );
+
+  // Per-Product Order Box Controls (Color Picker, Quantity/Wholesale, Addon/Sablon Logo)
+  const [useGlobalOrderOptions, setUseGlobalOrderOptions] = useState(
+    initialProduct?.orderOptions?.useGlobalDefaults !== false
+  );
+  const [customOrderOptions, setCustomOrderOptions] = useState<ProductOrderOptions>(() =>
+    mergeOrderOptions(settings.defaultOrderOptions, initialProduct?.orderOptions)
   );
 
   // Media: Multi-Images & Videos
@@ -118,7 +131,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
         ]);
         uploadedCount++;
       }
-      toast.success(`${uploadedCount} foto berhasil diunggah & dikompres otomatis ke R2!`);
+      toast.success(`${uploadedCount} foto berhasil diunggah!`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Gagal mengunggah foto.");
     } finally {
@@ -175,7 +188,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
     if (!file) return;
     if (file.size > 30 * 1024 * 1024) {
       toast.error(
-        "Ukuran video maksimal 30 MB. Untuk video besar, upload ke YouTube lalu tempel link-nya."
+        "Ukuran video maksimal 30 MB. Untuk video lebih panjang, unggah ke YouTube lalu tempel link-nya."
       );
       return;
     }
@@ -191,7 +204,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
         },
       ]);
       setVideoTitleInput("");
-      toast.success("Video produk berhasil diunggah ke Cloudflare R2!");
+      toast.success("Video produk berhasil diunggah!");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Gagal mengunggah video.");
     } finally {
@@ -272,6 +285,9 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
           style: style.trim(),
           assembly: assembly.trim(),
         },
+        orderOptions: useGlobalOrderOptions
+          ? { useGlobalDefaults: true }
+          : { useGlobalDefaults: false, ...customOrderOptions },
         tags: tagsText
           .split(",")
           .map((t) => t.trim())
@@ -298,13 +314,13 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
 
       const data = (await res.json()) as { product?: Product; error?: string };
       if (!res.ok || !data.product) {
-        throw new Error(data.error || "Gagal menyimpan produk ke database.");
+        throw new Error(data.error || "Gagal menyimpan produk.");
       }
 
       toast.success(
         mode === "edit"
-          ? `Perubahan "${data.product.name}" tersimpan di database!`
-          : `Produk "${data.product.name}" berhasil ditambahkan & tayang di semua perangkat!`
+          ? `Perubahan "${data.product.name}" berhasil disimpan!`
+          : `Produk "${data.product.name}" berhasil ditambahkan & tayang di website!`
       );
       router.push("/admin/products");
       router.refresh();
@@ -317,7 +333,6 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
 
   return (
     <form onSubmit={handleSubmit} className="admin-page-container mx-auto max-w-5xl space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <Link
@@ -331,7 +346,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
               {mode === "edit" ? "Edit Produk Outdoor" : "Tambah Produk Outdoor Baru"}
             </h1>
             <p className="text-sm text-[#5C665E]">
-              Semua informasi, spesifikasi, foto &amp; video langsung tersimpan di Cloudflare D1 &amp; R2.
+              Lengkapi informasi, spesifikasi, foto, video, dan opsi pemesanan produk.
             </p>
           </div>
         </div>
@@ -348,7 +363,6 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Main Column */}
         <div className="space-y-6 lg:col-span-8">
           {/* 1. Informasi Produk */}
           <div className="space-y-4 rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
@@ -369,7 +383,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
 
             <div>
               <label className="mb-1.5 block text-xs font-bold text-[#163826]">
-                URL Slug Produk (otomatis)
+                Alamat Link Produk (otomatis)
               </label>
               <div className="flex items-center rounded-xl border border-[#E5DDD0] bg-[#FAF7F2] px-3">
                 <span className="text-xs text-[#5C665E]">/products/</span>
@@ -413,14 +427,15 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
             </div>
           </div>
 
-          {/* 2. Semua 6 Spesifikasi Teknis (100% sesuai tampilan halaman detail!) */}
+          {/* 2. Semua 6 Spesifikasi Teknis */}
           <div className="space-y-4 rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
             <div>
               <h2 className="font-sans text-base font-bold text-[#163826]">
-                2. Spesifikasi Teknis Outdoor (6 Baris Tabel Detail)
+                2. Spesifikasi Teknis Outdoor
               </h2>
               <p className="mt-0.5 text-xs text-[#5C665E]">
-                Semua kolom di bawah tampil langsung pada tabel &ldquo;Spesifikasi Teknis&rdquo; di halaman produk.
+                Semua kolom di bawah tampil pada tabel &ldquo;Spesifikasi Teknis&rdquo; di halaman
+                detail produk.
               </p>
             </div>
 
@@ -511,17 +526,75 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
             </div>
           </div>
 
-          {/* 3. Foto Produk (Multi-Upload Cloudflare R2 + Auto WebP Compress) */}
+          {/* 3. Kontrol Kotak Pemesanan Produk (Pilihan Warna, Jumlah & Harga Proyek, Sablon Logo) */}
           <div className="space-y-4 rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="font-sans text-base font-bold text-[#163826]">
-                  3. Foto Produk ({images.length})
-                </h2>
-                <p className="text-xs text-[#5C665E]">
-                  Foto otomatis dikompres ke WebP ringan sebelum diunggah ke Cloudflare R2.
-                </p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFE9DE] text-[#A66E38]">
+                  <SlidersHorizontal className="h-4 w-4" />
+                </span>
+                <div>
+                  <h2 className="font-sans text-base font-bold text-[#163826]">
+                    3. Opsi Kotak Pemesanan (Warna, Jumlah &amp; Tambahan)
+                  </h2>
+                  <p className="text-xs text-[#5C665E]">
+                    Atur pilihan warna, jumlah pesanan, dan kotak sablon logo yang tampil di samping
+                    foto produk ini.
+                  </p>
+                </div>
               </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 rounded-xl bg-[#F4EFE6] p-1.5 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setUseGlobalOrderOptions(true)}
+                className={`rounded-lg px-3.5 py-2.5 text-xs font-bold transition ${
+                  useGlobalOrderOptions
+                    ? "bg-white text-[#163826] shadow-2xs"
+                    : "text-[#5C665E] hover:text-[#163826]"
+                }`}
+              >
+                Ikuti Pengaturan Default Toko
+              </button>
+              <button
+                type="button"
+                onClick={() => setUseGlobalOrderOptions(false)}
+                className={`rounded-lg px-3.5 py-2.5 text-xs font-bold transition ${
+                  !useGlobalOrderOptions
+                    ? "bg-white text-[#163826] shadow-2xs"
+                    : "text-[#5C665E] hover:text-[#163826]"
+                }`}
+              >
+                Atur Khusus untuk Produk Ini
+              </button>
+            </div>
+
+            {useGlobalOrderOptions ? (
+              <div className="rounded-xl border border-[#E5DDD0] bg-[#FAF7F2] px-4 py-3 text-xs text-[#5C665E]">
+                Produk ini mengikuti pengaturan bawaan di menu{" "}
+                <Link href="/admin/settings" className="font-bold text-[#163826] underline">
+                  Pengaturan → Opsi Kotak Pemesanan
+                </Link>
+                . Klik <strong>&ldquo;Atur Khusus untuk Produk Ini&rdquo;</strong> di atas jika ingin
+                mematikan sablon logo atau mengganti daftar warna khusus untuk produk ini (misalnya
+                Gazebo, Ayunan, atau Meja Makan).
+              </div>
+            ) : (
+              <OrderOptionsEditor value={customOrderOptions} onChange={setCustomOrderOptions} />
+            )}
+          </div>
+
+          {/* 4. Foto Produk */}
+          <div className="space-y-4 rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
+            <div>
+              <h2 className="font-sans text-base font-bold text-[#163826]">
+                4. Foto Produk ({images.length})
+              </h2>
+              <p className="text-xs text-[#5C665E]">
+                Unggah langsung dari HP atau komputer. Foto otomatis dioptimalkan agar cepat dibuka
+                pembeli.
+              </p>
             </div>
 
             <input
@@ -542,9 +615,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
               {uploadingImages ? (
                 <>
                   <Loader2 className="mb-2 h-8 w-8 animate-spin text-[#A66E38]" />
-                  <span className="text-sm font-bold text-[#163826]">
-                    Mengompres &amp; mengunggah foto ke Cloudflare R2...
-                  </span>
+                  <span className="text-sm font-bold text-[#163826]">Mengunggah foto produk...</span>
                 </>
               ) : (
                 <>
@@ -553,20 +624,19 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
                     Klik untuk Pilih / Upload Foto dari HP atau Laptop
                   </span>
                   <span className="mt-1 text-xs text-[#5C665E]">
-                    Bisa pilih banyak foto sekaligus • JPG, PNG, WebP • Auto-optimasi ukuran
+                    Bisa pilih banyak foto sekaligus • Format JPG, PNG, atau WebP
                   </span>
                 </>
               )}
             </button>
 
-            {/* Optional Add Photo by URL */}
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Link2 className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5C665E]" />
                 <input
                   type="url"
                   className="input-field pl-9 text-xs"
-                  placeholder="Atau tempel URL foto langsung (https://...)"
+                  placeholder="Atau tempel link foto langsung (https://...)"
                   value={imageUrlInput}
                   onChange={(e) => setImageUrlInput(e.target.value)}
                 />
@@ -577,11 +647,10 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
                 className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#E5DDD0] bg-[#FAF7F2] px-3.5 text-xs font-bold text-[#163826] hover:border-[#163826]"
               >
                 <Plus className="h-3.5 w-3.5" />
-                <span>Tambah URL</span>
+                <span>Tambah Link</span>
               </button>
             </div>
 
-            {/* Uploaded Photos Grid */}
             {images.length > 0 && (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {images.map((img, i) => (
@@ -649,16 +718,16 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
             )}
           </div>
 
-          {/* 4. Video Produk (Upload MP4/WebM ke R2 + Link YouTube/Shorts) */}
+          {/* 5. Video Produk */}
           <div className="space-y-4 rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
             <div>
               <h2 className="flex items-center gap-2 font-sans text-base font-bold text-[#163826]">
                 <Film className="h-4 w-4 text-[#A66E38]" />
-                <span>4. Video Produk ({videos.length}) — Opsional</span>
+                <span>5. Video Produk ({videos.length}) — Opsional</span>
               </h2>
               <p className="mt-0.5 text-xs text-[#5C665E]">
-                Upload video pendek langsung (MP4/WebM ≤ 30 MB) ke R2 atau tempel link YouTube /
-                YouTube Shorts. Video akan tampil interaktif di galeri halaman produk.
+                Upload video pendek langsung (MP4/WebM maks. 30 MB) atau tempel link YouTube /
+                YouTube Shorts.
               </p>
             </div>
 
@@ -680,7 +749,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
                 {uploadingVideo ? (
                   <>
                     <Loader2 className="mb-1.5 h-6 w-6 animate-spin text-[#A66E38]" />
-                    <span className="text-xs font-bold text-[#163826]">Mengunggah video ke R2...</span>
+                    <span className="text-xs font-bold text-[#163826]">Mengunggah video...</span>
                   </>
                 ) : (
                   <>
@@ -727,7 +796,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
                     key={`${vid.url}-${idx}`}
                     className="flex flex-col gap-3 rounded-xl border border-[#E5DDD0] bg-[#FAF7F2] p-3 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex min-w-0 items-center gap-3">
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#163826] text-[#E6B980]">
                         {vid.type === "youtube" ? (
                           <Video className="h-5 w-5 text-red-400" />
@@ -740,7 +809,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
                           {vid.title || `Video Produk #${idx + 1}`}
                         </div>
                         <div className="truncate text-[11px] text-[#5C665E]">
-                          {vid.type === "youtube" ? "YouTube Embed" : "Video Upload Cloudflare R2"} •{" "}
+                          {vid.type === "youtube" ? "Video YouTube" : "Video Upload Langsung"} •{" "}
                           {vid.url}
                         </div>
                       </div>
@@ -759,14 +828,14 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
             )}
           </div>
 
-          {/* 5. SEO Opsional */}
+          {/* 6. SEO Opsional */}
           <details className="rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
             <summary className="cursor-pointer font-sans text-sm font-bold text-[#163826]">
-              5. Pengaturan SEO Google (Opsional — otomatis jika dikosongkan)
+              6. Pengaturan Tampilan di Google (Opsional — otomatis jika dikosongkan)
             </summary>
             <div className="mt-4 space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-[#163826]">Meta Title</label>
+                <label className="mb-1.5 block text-xs font-bold text-[#163826]">Judul Google</label>
                 <input
                   className="input-field text-xs"
                   placeholder="Otomatis dari Nama Produk"
@@ -776,7 +845,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
               </div>
               <div>
                 <label className="mb-1.5 block text-xs font-bold text-[#163826]">
-                  Meta Description
+                  Deskripsi Google
                 </label>
                 <textarea
                   rows={2}
@@ -861,7 +930,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
                 onChange={(e) => setIsActive(e.target.checked)}
                 className="h-4 w-4 accent-[#163826]"
               />
-              <span>Aktif (tampil di katalog publik)</span>
+              <span>Aktif (tampil di katalog website)</span>
             </label>
             <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#181C19]">
               <input
@@ -883,7 +952,7 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               <span>
                 {saving
-                  ? "Menyimpan ke Database..."
+                  ? "Menyimpan..."
                   : mode === "edit"
                     ? "Simpan Perubahan Produk"
                     : "Simpan & Tayangkan Produk"}
@@ -900,8 +969,8 @@ export default function ProductForm({ mode, categories, initialProduct }: Produc
           <div className="flex items-start gap-2.5 rounded-xl border border-[#E5DDD0] bg-[#FAF7F2] p-3.5 text-xs text-[#5C665E]">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#163826]" />
             <span>
-              Setelah disimpan, produk langsung muncul di semua HP &amp; laptop pengunjung serta
-              terhubung ke tombol pesan WhatsApp.
+              Setelah disimpan, perubahan langsung tampil di seluruh HP &amp; laptop pengunjung
+              beserta tombol pesan WhatsApp.
             </span>
           </div>
         </div>

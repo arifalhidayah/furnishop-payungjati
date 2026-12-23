@@ -100,7 +100,7 @@ export default function AdminBanners() {
       if (!res.ok) throw new Error("Gagal mengubah status banner.");
       const data = (await res.json()) as { banners: Banner[] };
       setBanners(data.banners);
-      toast.success("Status banner diperbarui di database.");
+      toast.success("Status banner diperbarui.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Gagal memperbarui banner.");
     }
@@ -164,7 +164,7 @@ export default function AdminBanners() {
                 className="input-field text-xs"
                 value={heroUrl}
                 onChange={(e) => setHeroUrl(e.target.value)}
-                placeholder="/images/hero-alfresco.jpg atau URL R2"
+                placeholder="/images/hero-alfresco.jpg atau link foto"
               />
             </div>
 
@@ -197,7 +197,7 @@ export default function AdminBanners() {
               ) : (
                 <Upload className="h-4 w-4" />
               )}
-              <span>{uploading ? "Mengunggah ke R2..." : "Upload Foto Banner Baru"}</span>
+              <span>{uploading ? "Mengunggah foto..." : "Upload Foto Banner Baru"}</span>
             </button>
 
             <button

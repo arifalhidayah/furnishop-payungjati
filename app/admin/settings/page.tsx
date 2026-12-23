@@ -10,12 +10,13 @@ import {
   Sparkles,
   MapPin,
   Loader2,
-  CheckCircle2,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   siteSettings,
   defaultMarketplaces,
   defaultSocials,
+  defaultOrderOptions,
   mergeSiteSettings,
 } from "@/lib/settings";
 import {
@@ -24,6 +25,7 @@ import {
   MarketplacePlatform,
   SocialAccount,
   SocialPlatform,
+  ProductOrderOptions,
 } from "@/types";
 import {
   MarketplaceIcon,
@@ -32,6 +34,7 @@ import {
   SOCIAL_INFO,
 } from "@/components/common/MarketplaceIcons";
 import { useSiteSettings } from "@/components/providers/SiteSettingsProvider";
+import OrderOptionsEditor from "@/components/admin/OrderOptionsEditor";
 import toast from "react-hot-toast";
 
 export default function AdminSettings() {
@@ -50,7 +53,7 @@ export default function AdminSettings() {
           setSettings(mergeSiteSettings(data));
         }
       } catch {
-        toast.error("Gagal memuat pengaturan dari server.");
+        toast.error("Gagal memuat pengaturan toko.");
       } finally {
         setLoading(false);
       }
@@ -59,6 +62,9 @@ export default function AdminSettings() {
 
   const update = (key: keyof SiteSettings, value: string) =>
     setSettings((prev) => ({ ...prev, [key]: value }));
+
+  const updateDefaultOrderOptions = (next: ProductOrderOptions) =>
+    setSettings((prev) => ({ ...prev, defaultOrderOptions: next }));
 
   const updateMarketplace = (
     id: MarketplacePlatform,
@@ -120,13 +126,13 @@ export default function AdminSettings() {
       });
       const data = (await res.json()) as SiteSettings & { error?: string };
       if (!res.ok) {
-        throw new Error(data.error || "Gagal menyimpan pengaturan ke database.");
+        throw new Error(data.error || "Gagal menyimpan pengaturan.");
       }
       const merged = mergeSiteSettings(data);
       setSettings(merged);
       setGlobalSettings(merged);
       window.dispatchEvent(new Event("payungjati_settings_updated"));
-      toast.success("Pengaturan tersimpan di server & langsung aktif di semua perangkat!");
+      toast.success("Semua pengaturan berhasil disimpan dan langsung aktif di website!");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Gagal menyimpan pengaturan.");
     } finally {
@@ -158,28 +164,22 @@ export default function AdminSettings() {
     return (
       <div className="admin-page-container mx-auto max-w-4xl py-20 text-center text-sm text-[#5C665E]">
         <Loader2 className="mx-auto mb-2 h-6 w-6 animate-spin text-[#A66E38]" />
-        Memuat pengaturan dari database Cloudflare D1...
+        Memuat pengaturan toko...
       </div>
     );
   }
 
   return (
     <div className="admin-page-container mx-auto max-w-4xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-[#163826] sm:text-3xl">Pengaturan Website</h1>
-          <p className="mt-1 text-sm text-[#5C665E]">
-            Disimpan permanen di database server Cloudflare D1 — perubahan langsung berlaku di semua
-            HP, tablet, dan laptop pengunjung.
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1FAF53]/12 px-3 py-1 text-xs font-bold text-[#146C35]">
-          <CheckCircle2 className="h-3.5 w-3.5" />
-          <span>Sinkron Global (D1)</span>
-        </span>
+      <div>
+        <h1 className="text-2xl font-bold text-[#163826] sm:text-3xl">Pengaturan Website</h1>
+        <p className="mt-1 text-sm text-[#5C665E]">
+          Atur link marketplace, media sosial, nomor WhatsApp, opsi pemesanan produk, serta alamat
+          workshop. Perubahan langsung tampil di semua perangkat pengunjung.
+        </p>
       </div>
 
-      {/* Multi-Channel Hub Card */}
+      {/* 1. Multi-Channel Hub Card */}
       <section className="rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
@@ -191,7 +191,7 @@ export default function AdminSettings() {
                 Kanal Marketplace &amp; Media Sosial
               </h2>
               <p className="text-xs text-[#5C665E]">
-                Otomatis tampil di bawah Hero Beranda, halaman Produk, Kontak, dan Footer.
+                Otomatis tampil di bawah Banner Beranda, halaman Produk, Kontak, dan Footer.
               </p>
             </div>
           </div>
@@ -372,7 +372,31 @@ export default function AdminSettings() {
         )}
       </section>
 
-      {/* WhatsApp Config */}
+      {/* 2. Default Opsi Kotak Pemesanan Produk */}
+      <section className="space-y-4 rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFE9DE] text-[#A66E38]">
+            <SlidersHorizontal className="h-4 w-4" />
+          </span>
+          <div>
+            <h2 className="font-sans text-base font-bold text-[#163826]">
+              Opsi Kotak Pemesanan Produk (Default Toko)
+            </h2>
+            <p className="text-xs text-[#5C665E]">
+              Mengatur pilihan warna kain/finishing, jumlah pesanan, info harga proyek, dan opsi
+              sablon logo di halaman detail produk. Bisa juga diatur berbeda pada masing-masing
+              produk saat Edit Produk.
+            </p>
+          </div>
+        </div>
+
+        <OrderOptionsEditor
+          value={settings.defaultOrderOptions || defaultOrderOptions}
+          onChange={updateDefaultOrderOptions}
+        />
+      </section>
+
+      {/* 3. WhatsApp Config */}
       <section className="space-y-4 rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1FAF53]/12 text-[#146C35]">
@@ -404,7 +428,7 @@ export default function AdminSettings() {
             onChange={(e) => update("waTemplate", e.target.value)}
           />
           <p className="mt-1 text-[11.5px] text-[#5C665E]">
-            Variabel tersedia: <code>{"{name}"}</code>, <code>{"{price}"}</code>,{" "}
+            Variabel otomatis: <code>{"{name}"}</code>, <code>{"{price}"}</code>,{" "}
             <code>{"{url}"}</code>
           </p>
         </div>
@@ -425,7 +449,7 @@ export default function AdminSettings() {
         </div>
       </section>
 
-      {/* Store & Google Maps Info */}
+      {/* 4. Store & Google Maps Info */}
       <section className="space-y-4 rounded-2xl border border-[#E5DDD0] bg-white p-6 shadow-2xs">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFE9DE] text-[#A66E38]">
@@ -525,7 +549,7 @@ export default function AdminSettings() {
         <div>
           <label className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#163826]">
             <Globe className="h-3.5 w-3.5 text-[#A66E38]" />
-            <span>Domain Website (Site URL)</span>
+            <span>Domain Website</span>
           </label>
           <input
             className="input-field"
@@ -544,7 +568,7 @@ export default function AdminSettings() {
           className="btn-primary px-8 py-3.5 text-sm disabled:opacity-60"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          <span>{saving ? "Menyimpan ke Server..." : "Simpan Semua Pengaturan"}</span>
+          <span>{saving ? "Menyimpan..." : "Simpan Semua Pengaturan"}</span>
         </button>
       </div>
     </div>

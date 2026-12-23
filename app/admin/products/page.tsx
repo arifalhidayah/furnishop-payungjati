@@ -115,7 +115,7 @@ export default function AdminProducts() {
         <div>
           <h1 className="text-2xl font-bold text-[#163826] sm:text-3xl">Manajemen Produk</h1>
           <p className="mt-1 text-sm text-[#5C665E]">
-            Menampilkan {filtered.length} dari {products.length} produk di database Cloudflare D1
+            Menampilkan {filtered.length} dari {products.length} produk di katalog PayungJati Jepara
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -175,7 +175,7 @@ export default function AdminProducts() {
         {loading ? (
           <div className="flex items-center justify-center gap-2.5 py-16 text-sm text-[#5C665E]">
             <Loader2 className="h-5 w-5 animate-spin text-[#A66E38]" />
-            <span>Memuat katalog dari Cloudflare D1...</span>
+            <span>Memuat daftar produk...</span>
           </div>
         ) : (
           <div className="overflow-x-auto">

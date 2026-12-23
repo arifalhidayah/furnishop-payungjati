@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { MessageCircle, Building2, User, MapPin, Cloud } from "lucide-react";
+import { MessageCircle, Building2, User, MapPin } from "lucide-react";
 import { siteSettings } from "@/lib/settings";
 import { buildCustomWALink } from "@/lib/whatsapp";
 import toast from "react-hot-toast";
@@ -88,10 +88,7 @@ export default function AdminOrders() {
             Pantau permintaan penawaran proyek kafe, villa, dan pesanan satuan dari tombol WhatsApp.
           </p>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#E5DDD0] bg-white px-4 py-2 text-xs font-semibold text-[#163826]">
-          <Cloud className="h-4 w-4 text-[#A66E38]" />
-          <span>Siap tersinkron ke tabel D1 `wa_inquiries`</span>
-        </div>
+
       </div>
 
       {/* Summary Strip */}

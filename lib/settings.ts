@@ -1,4 +1,25 @@
-import { SiteSettings, MarketplaceAccount, SocialAccount } from "@/types";
+import { SiteSettings, MarketplaceAccount, SocialAccount, ProductOrderOptions } from "@/types";
+
+export const defaultOrderOptions: ProductOrderOptions = {
+  showColors: true,
+  colorLabel: "Pilihan Warna Kain / Finishing",
+  colors: [
+    { label: "Hijau Daun", swatch: "#1E5631" },
+    { label: "Putih Kanvas", swatch: "#F5F2EB" },
+    { label: "Merah Maroon", swatch: "#8B1E24" },
+    { label: "Cream Natural", swatch: "#DFC9A6" },
+    { label: "Biru Navy", swatch: "#1E3A5F" },
+    { label: "Custom Warna", swatch: "#A66E38" },
+  ],
+  showQuantity: true,
+  unitLabel: "set",
+  wholesaleMinQty: 5,
+  wholesaleNote: "Order ≥ 5 set dapat harga proyek",
+  showAddon: true,
+  addonTitle: "Tambah Sablon Logo Kafe / Brand",
+  addonDescription:
+    "Cocok untuk kafe, restoran, dan resort agar merek terlihat jelas dari jauh.",
+};
 
 export const defaultMarketplaces: MarketplaceAccount[] = [
   { id: "shopee", name: "Shopee", url: "https://shopee.co.id/payungjati.official", isActive: true },
@@ -38,10 +59,39 @@ export const siteSettings: SiteSettings = {
     "https://maps.google.com/maps?q=-6.5223506,110.7147133&hl=id&z=16&output=embed",
   marketplaces: defaultMarketplaces,
   socials: defaultSocials,
+  defaultOrderOptions,
 };
 
+export function mergeOrderOptions(
+  base?: Partial<ProductOrderOptions> | null,
+  override?: Partial<ProductOrderOptions> | null
+): ProductOrderOptions {
+  const b = { ...defaultOrderOptions, ...(base || {}) };
+  const o = override || {};
+  return {
+    showColors: o.showColors !== undefined ? Boolean(o.showColors) : Boolean(b.showColors),
+    colorLabel: o.colorLabel ?? b.colorLabel,
+    colors:
+      o.colors && Array.isArray(o.colors) && o.colors.length > 0
+        ? o.colors
+        : b.colors && Array.isArray(b.colors) && b.colors.length > 0
+          ? b.colors
+          : defaultOrderOptions.colors,
+    showQuantity: o.showQuantity !== undefined ? Boolean(o.showQuantity) : Boolean(b.showQuantity),
+    unitLabel: o.unitLabel ?? b.unitLabel,
+    wholesaleMinQty:
+      o.wholesaleMinQty !== undefined
+        ? Math.max(0, Number(o.wholesaleMinQty) || 0)
+        : Math.max(0, Number(b.wholesaleMinQty) || 0),
+    wholesaleNote: o.wholesaleNote ?? b.wholesaleNote,
+    showAddon: o.showAddon !== undefined ? Boolean(o.showAddon) : Boolean(b.showAddon),
+    addonTitle: o.addonTitle ?? b.addonTitle,
+    addonDescription: o.addonDescription ?? b.addonDescription,
+  };
+}
+
 export function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteSettings {
-  if (!partial) return { ...siteSettings };
+  if (!partial) return { ...siteSettings, defaultOrderOptions };
   const waNumber =
     partial.waNumber === "6281234567890" || !partial.waNumber
       ? siteSettings.waNumber
@@ -69,6 +119,7 @@ export function mergeSiteSettings(partial?: Partial<SiteSettings> | null): SiteS
       partial.socials && Array.isArray(partial.socials) && partial.socials.length > 0
         ? partial.socials
         : defaultSocials,
+    defaultOrderOptions: mergeOrderOptions(defaultOrderOptions, partial.defaultOrderOptions),
   };
 }
 

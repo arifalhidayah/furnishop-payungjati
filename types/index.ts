@@ -20,6 +20,28 @@ export interface ProductSpecs {
   assembly?: string;
 }
 
+export interface OrderColorOption {
+  label: string;
+  swatch: string;
+}
+
+export interface ProductOrderOptions {
+  showColors: boolean;
+  colorLabel: string;
+  colors: OrderColorOption[];
+  showQuantity: boolean;
+  unitLabel: string;
+  wholesaleMinQty: number;
+  wholesaleNote: string;
+  showAddon: boolean;
+  addonTitle: string;
+  addonDescription: string;
+}
+
+export interface ProductOrderOverrides extends Partial<ProductOrderOptions> {
+  useGlobalDefaults?: boolean;
+}
+
 export interface Product {
   id: string;
   originalId?: number;
@@ -34,6 +56,7 @@ export interface Product {
   images: ProductImage[];
   videos?: ProductVideo[];
   specs: ProductSpecs;
+  orderOptions?: ProductOrderOverrides;
   tags: string[];
   isActive: boolean;
   isFeatured: boolean;
@@ -126,4 +149,5 @@ export interface SiteSettings {
   mapsPlaceName?: string;
   marketplaces?: MarketplaceAccount[];
   socials?: SocialAccount[];
+  defaultOrderOptions?: ProductOrderOptions;
 }

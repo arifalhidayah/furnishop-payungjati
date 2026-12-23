@@ -39,7 +39,7 @@ export default function AdminCategories() {
     setNewName("");
     setNewDesc("");
     setShowAdd(false);
-    toast.success(`Kategori "${item.name}" ditambahkan (hubungkan Cloudflare D1 untuk permanen)`);
+    toast.success(`Kategori "${item.name}" berhasil ditambahkan.`);
   };
 
   return (

@@ -159,3 +159,14 @@ export function buildClearSessionCookieHeader(secure: boolean): string {
   if (secure) parts.push("Secure");
   return parts.join("; ");
 }
+
+export function resolveAdminUsername(envUsername?: string): {
+  username: string;
+  isCustom: boolean;
+} {
+  const configured = (envUsername || process.env.ADMIN_USERNAME || "").trim();
+  if (configured.length > 0) {
+    return { username: configured, isCustom: true };
+  }
+  return { username: "admin", isCustom: false };
+}
