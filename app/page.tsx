@@ -79,11 +79,11 @@ export default async function HomePage() {
 
       {/* 1. PURE CLEAN HERO BANNER (Dynamic from D1/R2 — Editable in /admin/banners) */}
       <section aria-label="Banner Utama PayungJati Jepara" className="w-full bg-[#EFE9DE]">
-        <div className="relative aspect-[16/10] max-h-[600px] w-full overflow-hidden sm:aspect-[16/9] lg:aspect-[21/9]">
+        <div className="relative aspect-[16/9] max-h-[820px] w-full overflow-hidden lg:aspect-[21/10]">
           <img
             src={heroImageUrl}
             alt={heroImageAlt}
-            className="h-full w-full object-cover object-center"
+            className="h-full w-full object-cover object-bottom"
           />
         </div>
       </section>

@@ -137,13 +137,13 @@ export default function AdminBanners() {
 
         <div className="p-6 space-y-5">
           {/* Live Preview */}
-          <div className="relative aspect-[21/9] max-h-[340px] w-full overflow-hidden rounded-2xl border border-[#E5DDD0] bg-[#EFE9DE]">
+          <div className="relative aspect-[21/10] max-h-[380px] w-full overflow-hidden rounded-2xl border border-[#E5DDD0] bg-[#EFE9DE]">
             {loading ? (
               <div className="flex h-full items-center justify-center text-sm text-[#5C665E]">
                 Memuat banner...
               </div>
             ) : (
-              <img src={heroUrl} alt={heroAlt} className="h-full w-full object-cover object-center" />
+              <img src={heroUrl} alt={heroAlt} className="h-full w-full object-cover object-bottom" />
             )}
           </div>
 
