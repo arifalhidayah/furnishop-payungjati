@@ -21,7 +21,7 @@ import {
   getLiveSiteSettings,
 } from "@/lib/repositories/store";
 import { getAppCloudflareEnv } from "@/lib/cloudflare";
-import { resolveAdminPassword } from "@/lib/auth";
+import { resolveAdminPassword, resolveSessionSecret } from "@/lib/auth";
 import { formatPrice } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +37,14 @@ export default async function AdminDashboard() {
 
   const hasD1 = Boolean(env.DB);
   const hasR2 = Boolean(env.MEDIA_BUCKET);
-  const { isDefault: usingDefaultPassword } = resolveAdminPassword(env.ADMIN_PASSWORD);
+  const isProductionRuntime = hasD1 || process.env.NODE_ENV === "production";
+  const { isConfigured, isDefault } = resolveAdminPassword(env.ADMIN_PASSWORD, {
+    isProductionRuntime,
+  });
+  const { isDedicatedSecret } = resolveSessionSecret(env.SESSION_SECRET, env.ADMIN_PASSWORD, {
+    isProductionRuntime,
+  });
+  const hasStrongAuth = isConfigured && !isDefault && isDedicatedSecret;
 
   const activeProducts = products.filter((p) => p.isActive).length;
   const featuredProducts = products.filter((p) => p.isFeatured).length;
@@ -111,14 +118,16 @@ export default async function AdminDashboard() {
         </div>
       </div>
 
-      {usingDefaultPassword && (
+      {!hasStrongAuth && (
         <div className="flex items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-xs text-amber-950">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
           <div>
-            <strong className="font-bold">Catatan Keamanan Sebelum Serah Terima:</strong> Saat ini
-            login admin masih menggunakan password bawaan. Pastikan Anda menambahkan Secret{" "}
-            <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">ADMIN_PASSWORD</code> di{" "}
-            <strong>Cloudflare Dashboard → Workers → Settings → Variables and Secrets</strong>.
+            <strong className="font-bold">Rekomendasi Keamanan:</strong> Pastikan Anda menambahkan
+            Secret{" "}
+            <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">ADMIN_PASSWORD</code>{" "}
+            dan{" "}
+            <code className="rounded bg-amber-100 px-1.5 py-0.5 font-mono">SESSION_SECRET</code>{" "}
+            di <strong>Cloudflare Dashboard → Workers → Settings → Variables and Secrets</strong>.
           </div>
         </div>
       )}
@@ -244,11 +253,11 @@ export default async function AdminDashboard() {
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2
-                  className={`h-4 w-4 ${!usingDefaultPassword ? "text-[#5EE88E]" : "text-amber-300"}`}
+                  className={`h-4 w-4 ${hasStrongAuth ? "text-[#5EE88E]" : "text-amber-300"}`}
                 />
                 <span>
-                  Keamanan Login Admin:{" "}
-                  <strong>{!usingDefaultPassword ? "Password Custom Aktif" : "Password Default"}</strong>
+                  Keamanan Login + Anti Brute-Force:{" "}
+                  <strong>{hasStrongAuth ? "Aktif Penuh (Secrets)" : "Perlu Set Secrets"}</strong>
                 </span>
               </li>
             </ul>

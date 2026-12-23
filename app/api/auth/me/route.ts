@@ -10,17 +10,25 @@ import {
 
 export async function GET(request: Request) {
   const env = await getAppCloudflareEnv();
+  const isProductionRuntime = Boolean(env.DB) || process.env.NODE_ENV === "production";
   const token = parseCookieValue(request.headers.get("cookie"), ADMIN_SESSION_COOKIE);
-  const secret = resolveSessionSecret(env.SESSION_SECRET, env.ADMIN_PASSWORD);
+  const { secret, isDedicatedSecret } = resolveSessionSecret(
+    env.SESSION_SECRET,
+    env.ADMIN_PASSWORD,
+    { isProductionRuntime }
+  );
   const authenticated = await verifySessionToken(token, secret);
-  const { isDefault } = resolveAdminPassword(env.ADMIN_PASSWORD);
+  const { isConfigured, isDefault } = resolveAdminPassword(env.ADMIN_PASSWORD, {
+    isProductionRuntime,
+  });
 
   return NextResponse.json(
     {
       authenticated,
       hasD1: Boolean(env.DB),
       hasR2: Boolean(env.MEDIA_BUCKET),
-      usingDefaultPassword: isDefault,
+      hasAdminPassword: isConfigured && !isDefault,
+      hasDedicatedSessionSecret: isDedicatedSecret,
     },
     { headers: { "Cache-Control": "no-store" } }
   );

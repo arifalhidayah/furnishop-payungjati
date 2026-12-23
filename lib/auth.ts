@@ -1,6 +1,6 @@
 export const ADMIN_SESSION_COOKIE = "pj_admin_session";
-const DEFAULT_FALLBACK_PASSWORD = "payungjati2026";
-const DEFAULT_FALLBACK_SECRET = "pj_default_hmac_secret_change_in_cf_secrets_2026";
+const LOCAL_DEV_FALLBACK_PASSWORD = "payungjati2026";
+const LOCAL_DEV_FALLBACK_SECRET = "pj_local_dev_hmac_secret_do_not_use_in_prod";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 hari
 
 function toHex(buffer: ArrayBuffer): string {
@@ -9,13 +9,29 @@ function toHex(buffer: ArrayBuffer): string {
     .join("");
 }
 
-function constantTimeEqual(a: string, b: string): boolean {
+export function constantTimeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) {
     diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   }
   return diff === 0;
+}
+
+/**
+ * Constant-time password comparison via SHA-256 digest so even password length
+ * cannot be inferred via timing side-channel.
+ */
+export async function verifyPasswordConstantTime(
+  submitted: string,
+  expected: string
+): Promise<boolean> {
+  const enc = new TextEncoder();
+  const [hashA, hashB] = await Promise.all([
+    crypto.subtle.digest("SHA-256", enc.encode(submitted)),
+    crypto.subtle.digest("SHA-256", enc.encode(expected)),
+  ]);
+  return constantTimeEqual(toHex(hashA), toHex(hashB));
 }
 
 async function hmacSign(payload: string, secret: string): Promise<string> {
@@ -31,23 +47,55 @@ async function hmacSign(payload: string, secret: string): Promise<string> {
   return toHex(sig);
 }
 
-export function resolveAdminPassword(envPassword?: string): {
-  password: string;
+/**
+ * Fail-closed in production:
+ * - If ADMIN_PASSWORD secret is configured -> uses it.
+ * - If running in production WITHOUT ADMIN_PASSWORD -> refuses login (fail-closed).
+ * - Only in local development (`NODE_ENV !== "production"` without D1) -> allows local dev password.
+ */
+export function resolveAdminPassword(
+  envPassword?: string,
+  options?: { isProductionRuntime?: boolean }
+): {
+  password: string | null;
+  isConfigured: boolean;
   isDefault: boolean;
 } {
   const configured = (envPassword || process.env.ADMIN_PASSWORD || "").trim();
   if (configured.length > 0) {
-    return { password: configured, isDefault: false };
+    return { password: configured, isConfigured: true, isDefault: false };
   }
-  return { password: DEFAULT_FALLBACK_PASSWORD, isDefault: true };
+
+  const isProd = options?.isProductionRuntime ?? process.env.NODE_ENV === "production";
+  if (isProd) {
+    return { password: null, isConfigured: false, isDefault: false };
+  }
+
+  return { password: LOCAL_DEV_FALLBACK_PASSWORD, isConfigured: true, isDefault: true };
 }
 
-export function resolveSessionSecret(envSecret?: string, envPassword?: string): string {
+export function resolveSessionSecret(
+  envSecret?: string,
+  envPassword?: string,
+  options?: { isProductionRuntime?: boolean }
+): { secret: string | null; isDedicatedSecret: boolean } {
   const configured = (envSecret || process.env.SESSION_SECRET || "").trim();
-  if (configured.length >= 16) return configured;
+  if (configured.length >= 16) {
+    return { secret: configured, isDedicatedSecret: true };
+  }
+
   const pwd = (envPassword || process.env.ADMIN_PASSWORD || "").trim();
-  if (pwd) return `${DEFAULT_FALLBACK_SECRET}:${pwd}`;
-  return DEFAULT_FALLBACK_SECRET;
+  if (pwd.length > 0) {
+    // Derive signing secret from configured ADMIN_PASSWORD if SESSION_SECRET not yet set
+    return { secret: `pj_derived_session_v1:${pwd}`, isDedicatedSecret: false };
+  }
+
+  const isProd = options?.isProductionRuntime ?? process.env.NODE_ENV === "production";
+  if (isProd) {
+    return { secret: null, isDedicatedSecret: false };
+  }
+
+  return { secret: LOCAL_DEV_FALLBACK_SECRET, isDedicatedSecret: false };
 }
 
 export async function createSessionToken(secret: string): Promise<string> {
@@ -59,9 +107,9 @@ export async function createSessionToken(secret: string): Promise<string> {
 
 export async function verifySessionToken(
   token: string | undefined | null,
-  secret: string
+  secret: string | null
 ): Promise<boolean> {
-  if (!token) return false;
+  if (!token || !secret) return false;
   const dotIdx = token.lastIndexOf(".");
   if (dotIdx <= 0) return false;
   const payload = token.slice(0, dotIdx);

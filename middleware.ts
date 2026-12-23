@@ -19,17 +19,23 @@ export async function middleware(request: NextRequest) {
 
   const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
   const env = await getAppCloudflareEnv();
-  const secret = resolveSessionSecret(env.SESSION_SECRET, env.ADMIN_PASSWORD);
+  const isProductionRuntime = Boolean(env.DB) || process.env.NODE_ENV === "production";
+  const { secret } = resolveSessionSecret(env.SESSION_SECRET, env.ADMIN_PASSWORD, {
+    isProductionRuntime,
+  });
   const valid = await verifySessionToken(token, secret);
 
   if (valid) {
-    return NextResponse.next();
+    const res = NextResponse.next();
+    // Never cache authenticated admin pages or API responses
+    res.headers.set("Cache-Control", "no-store, private, max-age=0");
+    return res;
   }
 
   if (isAdminApi) {
     return NextResponse.json(
       { error: "Sesi admin berakhir atau belum login. Silakan login kembali." },
-      { status: 401 }
+      { status: 401, headers: { "Cache-Control": "no-store" } }
     );
   }
 
