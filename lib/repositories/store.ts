@@ -205,25 +205,29 @@ async function ensureDatabaseReady(db: D1DatabaseLike): Promise<void> {
   }
 
   // Auto-migrate legacy WordPress image URLs in live D1 to permanent local WebP assets
-  // so zero product/category/banner images break when payungjati.com leaves Niagahoster!
-  const legacyRow = await db
-    .prepare("SELECT id FROM products WHERE images_json LIKE '%payungjati.com/wp-content/uploads/%' LIMIT 1")
-    .first();
-  if (legacyRow) {
-    for (const [oldUrl, newUrl] of Object.entries(LEGACY_WP_IMAGE_MAP)) {
-      await db
-        .prepare("UPDATE products SET images_json = REPLACE(images_json, ?, ?) WHERE images_json LIKE ?")
-        .bind(oldUrl, newUrl, `%${oldUrl}%`)
-        .run();
-      await db
-        .prepare("UPDATE categories SET image = REPLACE(image, ?, ?) WHERE image LIKE ?")
-        .bind(oldUrl, newUrl, `%${oldUrl}%`)
-        .run();
-      await db
-        .prepare("UPDATE banners SET image = REPLACE(image, ?, ?) WHERE image LIKE ?")
-        .bind(oldUrl, newUrl, `%${oldUrl}%`)
-        .run();
+  // Use INSTR() instead of LIKE because SQLite/D1 rejects long LIKE patterns containing '_' wildcards!
+  try {
+    const legacyRow = await db
+      .prepare("SELECT id FROM products WHERE INSTR(images_json, 'payungjati.com/wp-content/uploads/') > 0 LIMIT 1")
+      .first();
+    if (legacyRow) {
+      for (const [oldUrl, newUrl] of Object.entries(LEGACY_WP_IMAGE_MAP)) {
+        await db
+          .prepare("UPDATE products SET images_json = REPLACE(images_json, ?, ?) WHERE INSTR(images_json, ?) > 0")
+          .bind(oldUrl, newUrl, oldUrl)
+          .run();
+        await db
+          .prepare("UPDATE categories SET image = REPLACE(image, ?, ?) WHERE INSTR(image, ?) > 0")
+          .bind(oldUrl, newUrl, oldUrl)
+          .run();
+        await db
+          .prepare("UPDATE banners SET image = REPLACE(image, ?, ?) WHERE INSTR(image, ?) > 0")
+          .bind(oldUrl, newUrl, oldUrl)
+          .run();
+      }
     }
+  } catch (e) {
+    console.warn("[Store] Legacy image URL migration warning:", e);
   }
 
   schemaInitialized = true;

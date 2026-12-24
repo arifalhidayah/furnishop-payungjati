@@ -171,12 +171,23 @@ export default function AdminSettings() {
 
   return (
     <div className="admin-page-container mx-auto max-w-4xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#163826] sm:text-3xl">Pengaturan Website</h1>
-        <p className="mt-1 text-sm text-[#5C665E]">
-          Atur link marketplace, media sosial, nomor WhatsApp, opsi pemesanan produk, serta alamat
-          workshop. Perubahan langsung tampil di semua perangkat pengunjung.
-        </p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <h1 className="text-2xl font-bold text-[#163826] sm:text-3xl">Pengaturan Website</h1>
+          <p className="mt-1 text-sm text-[#5C665E]">
+            Atur link marketplace, media sosial, nomor WhatsApp, opsi pemesanan produk, serta alamat
+            workshop. Perubahan langsung tampil di semua perangkat pengunjung.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={save}
+          disabled={saving}
+          className="btn-primary shrink-0 self-start px-6 py-2.5 text-xs disabled:opacity-60 sm:self-auto"
+        >
+          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          <span>{saving ? "Menyimpan..." : "Simpan Pengaturan"}</span>
+        </button>
       </div>
 
       {/* 1. Multi-Channel Hub Card */}
