@@ -47,3 +47,6 @@ next-env.d.ts
 # Dev cache & Cloudflare build artifacts
 .next-dev/
 .tmp-r2-media/
+
+# Local full backup archive of old WordPress payungjati.com
+wordpress-backup/

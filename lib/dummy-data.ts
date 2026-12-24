@@ -6,7 +6,7 @@ export const categories: Category[] = [
     "name": "Meja Payung Kafe",
     "slug": "meja-payung-kafe",
     "description": "Set meja dan payung jati khusus outdoor kafe, resto, dan kedai kopi.",
-    "image": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_151341_WhatsApp.jpg",
+    "image": "/images/catalog/screenshot_20250306_151341_whatsapp.webp",
     "icon": "[Coffee]",
     "productCount": 5,
     "isActive": true
@@ -16,7 +16,7 @@ export const categories: Category[] = [
     "name": "Meja Payung Taman",
     "slug": "meja-payung-taman",
     "description": "Meja payung kayu jati untuk taman rumah, rooftop, dan halaman outdoor.",
-    "image": "https://payungjati.com/wp-content/uploads/2021/06/Image_1615294268059.png",
+    "image": "/images/catalog/image_1615294268059.webp",
     "icon": "[TreePine]",
     "productCount": 4,
     "isActive": true
@@ -26,7 +26,7 @@ export const categories: Category[] = [
     "name": "Sunbed & Lounger Kolam",
     "slug": "sunbed-lounger-kolam",
     "description": "Kursi selonjor rebah jati untuk tepi kolam renang, pantai, dan resort.",
-    "image": "https://payungjati.com/wp-content/uploads/2021/06/Image_1623659803088.png",
+    "image": "/images/catalog/image_1623659803088.webp",
     "icon": "[Sun]",
     "productCount": 3,
     "isActive": true
@@ -36,7 +36,7 @@ export const categories: Category[] = [
     "name": "Kursi Malas & Santai",
     "slug": "kursi-malas-santai",
     "description": "Kursi malas lipat krepyak jati fleksibel untuk bersantai di teras.",
-    "image": "https://payungjati.com/wp-content/uploads/2021/06/PhotoText-1517827316038.jpg",
+    "image": "/images/catalog/phototext-1517827316038.webp",
     "icon": "[Armchair]",
     "productCount": 2,
     "isActive": true
@@ -46,7 +46,7 @@ export const categories: Category[] = [
     "name": "Meja Makan Outdoor",
     "slug": "meja-makan-outdoor",
     "description": "Set meja makan kayu jati tahan cuaca untuk resto dan teras luar.",
-    "image": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_123316_WhatsApp.jpg",
+    "image": "/images/catalog/screenshot_20250306_123316_whatsapp.webp",
     "icon": "[Utensils]",
     "productCount": 3,
     "isActive": true
@@ -56,7 +56,7 @@ export const categories: Category[] = [
     "name": "Ayunan Jati Outdoor",
     "slug": "ayunan-jati-outdoor",
     "description": "Ayunan kayu jati solid kokoh dengan atap kanvas untuk taman santai keluarga.",
-    "image": "https://payungjati.com/wp-content/uploads/2020/10/PhotoText-1544833030660.jpg",
+    "image": "/images/catalog/phototext-1544833030660.webp",
     "icon": "[Smile]",
     "productCount": 2,
     "isActive": true
@@ -66,7 +66,7 @@ export const categories: Category[] = [
     "name": "Gazebo & Tenda Taman",
     "slug": "gazebo-tenda-taman",
     "description": "Gazebo kayu jati dan glugu kelapa kokoh untuk saung taman dan villa.",
-    "image": "https://payungjati.com/wp-content/uploads/2020/10/Gazibu-2-x-2-kayu-glugu-pohon-Kelapa.jpeg",
+    "image": "/images/catalog/gazibu-2-x-2-kayu-glugu-pohon-kelapa.webp",
     "icon": "[Home]",
     "productCount": 1,
     "isActive": true
@@ -87,7 +87,7 @@ export const products: Product[] = [
     "categoryName": "Meja Payung Kafe",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_151341_WhatsApp.jpg",
+        "url": "/images/catalog/screenshot_20250306_151341_whatsapp.webp",
         "alt": "Set Meja Magic Payung Kafe 2 - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -128,7 +128,7 @@ export const products: Product[] = [
     "categoryName": "Meja Payung Kafe",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250309_215725_WhatsApp.jpg",
+        "url": "/images/catalog/screenshot_20250309_215725_whatsapp.webp",
         "alt": "Set Tenda Kafe Taman Minimalis - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -169,12 +169,12 @@ export const products: Product[] = [
     "categoryName": "Meja Payung Kafe",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_120712_WhatsApp.jpg",
+        "url": "/images/catalog/screenshot_20250306_120712_whatsapp.webp",
         "alt": "Tenda Kafe Payung Taman Segi Delapan - PayungJati Jepara 1",
         "isPrimary": true
       },
       {
-        "url": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_094902_WhatsApp.jpg",
+        "url": "/images/catalog/screenshot_20250306_094902_whatsapp.webp",
         "alt": "Tenda Kafe Payung Taman Segi Delapan - PayungJati Jepara 2",
         "isPrimary": false
       }
@@ -215,7 +215,7 @@ export const products: Product[] = [
     "categoryName": "Meja Payung Kafe",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/20200215_084545.jpg",
+        "url": "/images/catalog/20200215_084545.webp",
         "alt": "Tenda Kafe Taman Meja Kotak - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -256,7 +256,7 @@ export const products: Product[] = [
     "categoryName": "Meja Payung Kafe",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/PhotoText-1522636625049.jpg",
+        "url": "/images/catalog/phototext-1522636625049.webp",
         "alt": "Set Payung Kafe Kursi Stacking - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -297,7 +297,7 @@ export const products: Product[] = [
     "categoryName": "Meja Payung Taman",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/Image_1615294268059.png",
+        "url": "/images/catalog/image_1615294268059.webp",
         "alt": "Payung Taman Kayu Jati Solid - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -338,7 +338,7 @@ export const products: Product[] = [
     "categoryName": "Meja Payung Taman",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/Image_1615688090408.png",
+        "url": "/images/catalog/image_1615688090408.webp",
         "alt": "Meja dan Payung Jati Taman Bulat - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -379,7 +379,7 @@ export const products: Product[] = [
     "categoryName": "Meja Payung Taman",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/Screenshot_20250306_174951_WhatsApp.jpg",
+        "url": "/images/catalog/screenshot_20250306_174951_whatsapp.webp",
         "alt": "Set Payung Jati Halaman Villa - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -420,12 +420,12 @@ export const products: Product[] = [
     "categoryName": "Meja Payung Taman",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/Screenshot_20250109-192803_WhatsApp.jpg",
+        "url": "/images/catalog/screenshot_20250109-192803_whatsapp.webp",
         "alt": "Payung Tenda Taman Kanvas Anti-UV - PayungJati Jepara 1",
         "isPrimary": true
       },
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/Image_1612556462873.png",
+        "url": "/images/catalog/image_1612556462873.webp",
         "alt": "Payung Tenda Taman Kanvas Anti-UV - PayungJati Jepara 2",
         "isPrimary": false
       }
@@ -466,7 +466,7 @@ export const products: Product[] = [
     "categoryName": "Sunbed & Lounger Kolam",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/Image_1623659803088.png",
+        "url": "/images/catalog/image_1623659803088.webp",
         "alt": "Kursi Selonjor Santai Sunbed Tepi Kolam - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -507,7 +507,7 @@ export const products: Product[] = [
     "categoryName": "Sunbed & Lounger Kolam",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2020/10/PhotoText-1540868089791.jpg",
+        "url": "/images/catalog/phototext-1540868089791.webp",
         "alt": "Kursi Santai Kolam & Pantai dengan Jok Busa - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -548,12 +548,12 @@ export const products: Product[] = [
     "categoryName": "Sunbed & Lounger Kolam",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2020/10/CollageMaker_20171117_083221901.jpg",
+        "url": "/images/catalog/collagemaker_20171117_083221901.webp",
         "alt": "Kursi Longer Rebah Roda Tepi Kolam - PayungJati Jepara 1",
         "isPrimary": true
       },
       {
-        "url": "https://payungjati.com/wp-content/uploads/2020/10/PhotoText-1520870208036.jpg",
+        "url": "/images/catalog/phototext-1520870208036.webp",
         "alt": "Kursi Longer Rebah Roda Tepi Kolam - PayungJati Jepara 2",
         "isPrimary": false
       }
@@ -594,7 +594,7 @@ export const products: Product[] = [
     "categoryName": "Kursi Malas & Santai",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/PhotoText-1517827316038.jpg",
+        "url": "/images/catalog/phototext-1517827316038.webp",
         "alt": "Kursi Malas Krepyak Kayu Jati Lipat - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -635,7 +635,7 @@ export const products: Product[] = [
     "categoryName": "Kursi Malas & Santai",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/Image_1624714509923.png",
+        "url": "/images/catalog/image_1624714509923.webp",
         "alt": "Meja Magic Kursi Kafe Lipat - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -676,7 +676,7 @@ export const products: Product[] = [
     "categoryName": "Meja Makan Outdoor",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_123316_WhatsApp.jpg",
+        "url": "/images/catalog/screenshot_20250306_123316_whatsapp.webp",
         "alt": "Meja Makan Resto Outdoor Kayu Jati - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -717,7 +717,7 @@ export const products: Product[] = [
     "categoryName": "Meja Makan Outdoor",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/Image_1615294268059.png",
+        "url": "/images/catalog/image_1615294268059.webp",
         "alt": "Set Tenda Resto Meja Panjang - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -758,7 +758,7 @@ export const products: Product[] = [
     "categoryName": "Meja Makan Outdoor",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2021/06/Image_1614236842551.png",
+        "url": "/images/catalog/image_1614236842551.webp",
         "alt": "Meja Payung Kursi Resto & Kafe Premium - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -799,7 +799,7 @@ export const products: Product[] = [
     "categoryName": "Ayunan Jati Outdoor",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2020/10/PhotoText-1544833030660.jpg",
+        "url": "/images/catalog/phototext-1544833030660.webp",
         "alt": "Ayunan Jati Cat Putih Taman Shabby Chic - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -840,7 +840,7 @@ export const products: Product[] = [
     "categoryName": "Ayunan Jati Outdoor",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2020/10/Image_1535215837974.png",
+        "url": "/images/catalog/image_1535215837974.webp",
         "alt": "Ayunan Taman Jati Natural Roof Canvas - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -881,7 +881,7 @@ export const products: Product[] = [
     "categoryName": "Gazebo & Tenda Taman",
     "images": [
       {
-        "url": "https://payungjati.com/wp-content/uploads/2020/10/Gazibu-2-x-2-kayu-glugu-pohon-Kelapa.jpeg",
+        "url": "/images/catalog/gazibu-2-x-2-kayu-glugu-pohon-kelapa.webp",
         "alt": "Gazebo Taman 2x2 Meter Kayu Glugu & Jati - PayungJati Jepara 1",
         "isPrimary": true
       }
@@ -916,7 +916,7 @@ export const banners: Banner[] = [
     "id": "b1",
     "title": "Spesialis Meja Payung Kafe & Restoran",
     "subtitle": "Paket Komplit 1 Meja + 4 Kursi + Payung Parasut Tahan Cuaca",
-    "image": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_151341_WhatsApp.jpg",
+    "image": "/images/catalog/screenshot_20250306_151341_whatsapp.webp",
     "linkUrl": "/category/meja-payung-kafe",
     "ctaText": "Lihat Paket Kafe",
     "isActive": true,
@@ -926,7 +926,7 @@ export const banners: Banner[] = [
     "id": "b2",
     "title": "Koleksi Sunbed & Lounger Kolam Renang",
     "subtitle": "Kayu Jati Solid Sanded Smooth dengan Bantal Busa Waterproof",
-    "image": "https://payungjati.com/wp-content/uploads/2021/06/Image_1623659803088.png",
+    "image": "/images/catalog/image_1623659803088.webp",
     "linkUrl": "/category/sunbed-lounger-kolam",
     "ctaText": "Eksplor Sunbed",
     "isActive": true,
@@ -936,7 +936,7 @@ export const banners: Banner[] = [
     "id": "b3",
     "title": "Ayunan Jati & Saung Gazebo Taman",
     "subtitle": "Hadirkan Nuansa Resort Tropis di Halaman Rumah Anda",
-    "image": "https://payungjati.com/wp-content/uploads/2020/10/PhotoText-1544833030660.jpg",
+    "image": "/images/catalog/phototext-1544833030660.webp",
     "linkUrl": "/category/ayunan-jati-outdoor",
     "ctaText": "Lihat Koleksi Taman",
     "isActive": true,
@@ -978,7 +978,7 @@ export const blogPosts: BlogPost[] = [
         ]
       }
     ],
-    "coverImage": "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_151341_WhatsApp.jpg",
+    "coverImage": "/images/catalog/screenshot_20250306_151341_whatsapp.webp",
     "category": "Tips Bisnis Kafe",
     "tags": [
       "meja payung kafe",
@@ -1028,7 +1028,7 @@ export const blogPosts: BlogPost[] = [
         ]
       }
     ],
-    "coverImage": "https://payungjati.com/wp-content/uploads/2021/06/Image_1615294268059.png",
+    "coverImage": "/images/catalog/image_1615294268059.webp",
     "category": "Panduan Material",
     "tags": [
       "kain payung",
@@ -1073,7 +1073,7 @@ export const blogPosts: BlogPost[] = [
         ]
       }
     ],
-    "coverImage": "https://payungjati.com/wp-content/uploads/2021/06/Image_1623659803088.png",
+    "coverImage": "/images/catalog/image_1623659803088.webp",
     "category": "Perawatan Mebel",
     "tags": [
       "perawatan jati",
@@ -1112,7 +1112,7 @@ export const blogPosts: BlogPost[] = [
         ]
       }
     ],
-    "coverImage": "https://payungjati.com/wp-content/uploads/2020/10/PhotoText-1540868089791.jpg",
+    "coverImage": "/images/catalog/phototext-1540868089791.webp",
     "category": "Inspirasi Resort",
     "tags": [
       "sunbed",

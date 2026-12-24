@@ -7,6 +7,7 @@ import {
 } from "@/lib/dummy-data";
 import { siteSettings as defaultSiteSettings, mergeSiteSettings } from "@/lib/settings";
 import { getAppCloudflareEnv, D1DatabaseLike, extractR2KeyFromUrl } from "@/lib/cloudflare";
+import { LEGACY_WP_IMAGE_MAP } from "@/lib/legacy-image-map";
 
 let schemaInitialized = false;
 
@@ -201,6 +202,28 @@ async function ensureDatabaseReady(db: D1DatabaseLike): Promise<void> {
       .prepare(`INSERT OR IGNORE INTO site_settings (key, value_json) VALUES ('main', ?)`)
       .bind(JSON.stringify(defaultSiteSettings))
       .run();
+  }
+
+  // Auto-migrate legacy WordPress image URLs in live D1 to permanent local WebP assets
+  // so zero product/category/banner images break when payungjati.com leaves Niagahoster!
+  const legacyRow = await db
+    .prepare("SELECT id FROM products WHERE images_json LIKE '%payungjati.com/wp-content/uploads/%' LIMIT 1")
+    .first();
+  if (legacyRow) {
+    for (const [oldUrl, newUrl] of Object.entries(LEGACY_WP_IMAGE_MAP)) {
+      await db
+        .prepare("UPDATE products SET images_json = REPLACE(images_json, ?, ?) WHERE images_json LIKE ?")
+        .bind(oldUrl, newUrl, `%${oldUrl}%`)
+        .run();
+      await db
+        .prepare("UPDATE categories SET image = REPLACE(image, ?, ?) WHERE image LIKE ?")
+        .bind(oldUrl, newUrl, `%${oldUrl}%`)
+        .run();
+      await db
+        .prepare("UPDATE banners SET image = REPLACE(image, ?, ?) WHERE image LIKE ?")
+        .bind(oldUrl, newUrl, `%${oldUrl}%`)
+        .run();
+    }
   }
 
   schemaInitialized = true;

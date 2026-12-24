@@ -1,0 +1,25 @@
+// Auto-generated mapping from old WordPress URLs to permanent Cloudflare Static WebP assets
+export const LEGACY_WP_IMAGE_MAP: Record<string, string> = {
+  "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_151341_WhatsApp.jpg": "/images/catalog/screenshot_20250306_151341_whatsapp.webp",
+  "https://payungjati.com/wp-content/uploads/2021/06/Image_1615294268059.png": "/images/catalog/image_1615294268059.webp",
+  "https://payungjati.com/wp-content/uploads/2021/06/Image_1623659803088.png": "/images/catalog/image_1623659803088.webp",
+  "https://payungjati.com/wp-content/uploads/2021/06/PhotoText-1517827316038.jpg": "/images/catalog/phototext-1517827316038.webp",
+  "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_123316_WhatsApp.jpg": "/images/catalog/screenshot_20250306_123316_whatsapp.webp",
+  "https://payungjati.com/wp-content/uploads/2020/10/PhotoText-1544833030660.jpg": "/images/catalog/phototext-1544833030660.webp",
+  "https://payungjati.com/wp-content/uploads/2020/10/Gazibu-2-x-2-kayu-glugu-pohon-Kelapa.jpeg": "/images/catalog/gazibu-2-x-2-kayu-glugu-pohon-kelapa.webp",
+  "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250309_215725_WhatsApp.jpg": "/images/catalog/screenshot_20250309_215725_whatsapp.webp",
+  "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_120712_WhatsApp.jpg": "/images/catalog/screenshot_20250306_120712_whatsapp.webp",
+  "https://payungjati.com/wp-content/uploads/2025/04/Screenshot_20250306_094902_WhatsApp.jpg": "/images/catalog/screenshot_20250306_094902_whatsapp.webp",
+  "https://payungjati.com/wp-content/uploads/2021/06/20200215_084545.jpg": "/images/catalog/20200215_084545.webp",
+  "https://payungjati.com/wp-content/uploads/2021/06/PhotoText-1522636625049.jpg": "/images/catalog/phototext-1522636625049.webp",
+  "https://payungjati.com/wp-content/uploads/2021/06/Image_1615688090408.png": "/images/catalog/image_1615688090408.webp",
+  "https://payungjati.com/wp-content/uploads/2021/06/Screenshot_20250306_174951_WhatsApp.jpg": "/images/catalog/screenshot_20250306_174951_whatsapp.webp",
+  "https://payungjati.com/wp-content/uploads/2021/06/Screenshot_20250109-192803_WhatsApp.jpg": "/images/catalog/screenshot_20250109-192803_whatsapp.webp",
+  "https://payungjati.com/wp-content/uploads/2021/06/Image_1612556462873.png": "/images/catalog/image_1612556462873.webp",
+  "https://payungjati.com/wp-content/uploads/2020/10/PhotoText-1540868089791.jpg": "/images/catalog/phototext-1540868089791.webp",
+  "https://payungjati.com/wp-content/uploads/2020/10/CollageMaker_20171117_083221901.jpg": "/images/catalog/collagemaker_20171117_083221901.webp",
+  "https://payungjati.com/wp-content/uploads/2020/10/PhotoText-1520870208036.jpg": "/images/catalog/phototext-1520870208036.webp",
+  "https://payungjati.com/wp-content/uploads/2021/06/Image_1624714509923.png": "/images/catalog/image_1624714509923.webp",
+  "https://payungjati.com/wp-content/uploads/2021/06/Image_1614236842551.png": "/images/catalog/image_1614236842551.webp",
+  "https://payungjati.com/wp-content/uploads/2020/10/Image_1535215837974.png": "/images/catalog/image_1535215837974.webp"
+};
